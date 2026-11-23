@@ -4,10 +4,11 @@ from datetime import datetime
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, Field
 
 from app.api.deps import ReservationsHttp, get_reservations_http, require_session
+from app.api.problems import problem
 from app.domain.attendance import attendance_flags
 from app.domain.authorization import Accio, mostra_nom_de_coordinador, permet
 from app.domain.errors import (
@@ -151,13 +152,13 @@ def create_reservation(
             )
         )
     except SpaceNotFoundError:
-        raise HTTPException(status_code=404, detail="aquest espai no existeix a l’entitat") from None
+        raise problem(404, "space.not_found") from None
     except ForbiddenError as exc:
-        raise HTTPException(status_code=403, detail=str(exc)) from None
+        raise problem(403, exc) from None
     except ReservationOverlapError:
-        raise HTTPException(status_code=409, detail="aquest interval ja està ocupat") from None
+        raise problem(409, "reservation.overlap") from None
     except InvalidReservationError as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from None
+        raise problem(400, exc) from None
 
     reservation = result.reservation
     return ReservationResponse(
@@ -218,13 +219,13 @@ def record_attendance(
             )
         )
     except ReservationNotFoundError:
-        raise HTTPException(status_code=404, detail="aquesta reserva no existeix a l’entitat") from None
+        raise problem(404, "reservation.not_found") from None
     except ForbiddenError as exc:
-        raise HTTPException(status_code=403, detail=str(exc)) from None
+        raise problem(403, exc) from None
     except InvalidAttendanceError as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from None
+        raise problem(400, exc) from None
     except SpaceNotFoundError:
-        raise HTTPException(status_code=404, detail="aquest espai no existeix a l’entitat") from None
+        raise problem(404, "space.not_found") from None
 
     reservation = result.reservation
     mine = reservation.coordinator_id == view.user_id
@@ -273,18 +274,19 @@ def cancel_reservation(
                     actor_role=view.role,
                     actor_name=view.user_name,
                     entity_name=view.entity_name,
+                    entity_locale=view.locale,
                     reservation_id=reservation_id,
                     reason=payload.reason,
                 )
             )
     except ReservationNotFoundError:
-        raise HTTPException(status_code=404, detail="aquesta reserva no existeix a l’entitat") from None
+        raise problem(404, "reservation.not_found") from None
     except ForbiddenError as exc:
-        raise HTTPException(status_code=403, detail=str(exc)) from None
+        raise problem(403, exc) from None
     except InvalidCancellationError as exc:
-        raise HTTPException(status_code=409, detail=str(exc)) from None
+        raise problem(409, exc) from None
     except SpaceNotFoundError:
-        raise HTTPException(status_code=404, detail="aquest espai no existeix a l’entitat") from None
+        raise problem(404, "space.not_found") from None
 
     reservation = result.reservation
     return ReservationResponse(
@@ -320,6 +322,7 @@ def reschedule_reservation(
                 actor_role=view.role,
                 actor_name=view.user_name,
                 entity_name=view.entity_name,
+                entity_locale=view.locale,
                 reservation_id=reservation_id,
                 starts_at=body.starts_at,
                 ends_at=body.ends_at,
@@ -327,15 +330,15 @@ def reschedule_reservation(
             )
         )
     except ReservationNotFoundError:
-        raise HTTPException(status_code=404, detail="aquesta reserva no existeix a l’entitat") from None
+        raise problem(404, "reservation.not_found") from None
     except ForbiddenError as exc:
-        raise HTTPException(status_code=403, detail=str(exc)) from None
+        raise problem(403, exc) from None
     except ReservationOverlapError:
-        raise HTTPException(status_code=409, detail="aquest interval ja està ocupat") from None
+        raise problem(409, "reservation.overlap") from None
     except InvalidReservationError as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from None
+        raise problem(400, exc) from None
     except SpaceNotFoundError:
-        raise HTTPException(status_code=404, detail="aquest espai no existeix a l’entitat") from None
+        raise problem(404, "space.not_found") from None
 
     reservation = result.reservation
     exceeds, below = attendance_flags(result.attendance_count, result.capacity, result.min_attendance)

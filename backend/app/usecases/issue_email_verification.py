@@ -22,6 +22,7 @@ from app.ports.identity import (
 )
 from app.usecases.mail_failure import log_mail_failure
 from app.usecases.request_password_reset import blind_hash
+from app.usecases.user_locale import locale_of_user
 
 logger = logging.getLogger(__name__)
 
@@ -65,7 +66,11 @@ def emet_verificacio(
         _consume(uow, verification, now)
         return "unavailable"
     try:
-        mailer.send(EmailVerificationMessage(to_email=email, token=raw))
+        mailer.send(
+            EmailVerificationMessage(
+                to_email=email, token=raw, locale=locale_of_user(uow, user_id)
+            )
+        )
     except Exception as exc:  # noqa: BLE001
         log_mail_failure(logger, "de verificació", exc)
         _consume(uow, verification, now)

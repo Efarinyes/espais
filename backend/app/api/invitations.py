@@ -4,10 +4,11 @@ from datetime import datetime
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 
 from app.api.deps import IdentityHttp, get_identity_http, require_session
+from app.api.problems import ApiProblem, problem
 from app.api.session import SessionResponse, session_response
 from app.domain.errors import (
     DuplicateEmailError,
@@ -39,6 +40,7 @@ class InviteCoordinatorResponse(BaseModel):
 class InvitationPreviewResponse(BaseModel):
     email: str
     entity_name: str
+    locale: str = "ca"
 
 
 class AcceptInvitationRequest(BaseModel):
@@ -51,19 +53,17 @@ class AcceptInvitationResponse(SessionResponse):
     token: str
 
 
-def _invitation_http_error(exc: Exception) -> HTTPException:
+def _invitation_http_error(exc: Exception) -> ApiProblem:
     if isinstance(exc, ForbiddenError):
-        return HTTPException(status_code=403, detail="només el responsable pot convidar coordinadors")
+        return problem(403, exc)
     if isinstance(exc, DuplicateEmailError):
-        return HTTPException(status_code=409, detail="aquest email ja està registrat")
+        return problem(409, "invitation.email_registered")
     if isinstance(exc, InvalidRegistrationError):
-        return HTTPException(status_code=400, detail=str(exc))
+        return problem(400, exc)
     if isinstance(exc, InvitationNotFoundError):
-        return HTTPException(status_code=404, detail="aquesta invitació no existeix")
-    if isinstance(exc, InvitationExpiredError):
-        return HTTPException(status_code=410, detail="aquesta invitació ha caducat")
-    if isinstance(exc, InvitationAcceptedError):
-        return HTTPException(status_code=410, detail="aquesta invitació ja s’ha acceptat")
+        return problem(404, exc)
+    if isinstance(exc, InvitationExpiredError | InvitationAcceptedError):
+        return problem(410, exc)
     raise exc
 
 
@@ -104,7 +104,9 @@ def preview_invitation(
         result = identity.preview.execute(token)
     except (InvitationNotFoundError, InvitationExpiredError, InvitationAcceptedError) as exc:
         raise _invitation_http_error(exc) from None
-    return InvitationPreviewResponse(email=result.email, entity_name=result.entity_name)
+    return InvitationPreviewResponse(
+        email=result.email, entity_name=result.entity_name, locale=result.locale
+    )
 
 
 @router.post("/invitacions/{token}/acceptar", status_code=201, response_model=AcceptInvitationResponse)
@@ -129,7 +131,7 @@ def accept_invitation(
     try:
         view = identity.resolve.execute(result.user_id)
     except EmailNotVerifiedError:
-        raise HTTPException(status_code=403, detail="L’entitat encara no està activa.") from None
+        raise problem(403, "invitation.entity_inactive") from None
     token_sessio = identity.tokens.issue(result.user_id, view.session_version)
     base = session_response(view, token=token_sessio)
     return AcceptInvitationResponse(membership_id=result.membership_id, **base.model_dump())

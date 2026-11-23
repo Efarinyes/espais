@@ -5,10 +5,11 @@ El router no valida l’endpoint ni decideix permisos: ho fan els casos d’ús.
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 
 from app.api.deps import PushHttp, get_push_http, require_session
+from app.api.problems import problem
 from app.domain.authorization import Accio, exigir_rol
 from app.domain.errors import ForbiddenError, InvalidPushSubscriptionError
 from app.usecases.register_push_subscription import RegisterPushSubscriptionCommand
@@ -45,7 +46,7 @@ def push_config(
     try:
         exigir_rol(view.role, Accio.GESTIONAR_PUSH)
     except ForbiddenError as exc:
-        raise HTTPException(status_code=403, detail=str(exc)) from None
+        raise problem(403, exc) from None
     if push.config is None:
         return PushConfigResponse(enabled=False, public_key=None)
     return PushConfigResponse(enabled=True, public_key=push.config.public_key)
@@ -58,7 +59,7 @@ def register_subscription(
     push: Annotated[PushHttp, Depends(get_push_http)],
 ) -> None:
     if push.config is None:
-        raise HTTPException(status_code=503, detail="les notificacions del dispositiu no estan activades")
+        raise problem(503, "push.disabled")
     try:
         push.register.execute(
             RegisterPushSubscriptionCommand(
@@ -71,9 +72,9 @@ def register_subscription(
             )
         )
     except ForbiddenError as exc:
-        raise HTTPException(status_code=403, detail=str(exc)) from None
+        raise problem(403, exc) from None
     except InvalidPushSubscriptionError as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from None
+        raise problem(400, exc) from None
 
 
 @router.post("/push/subscripcio/cancelacio", status_code=204)
@@ -92,4 +93,4 @@ def unregister_subscription(
             )
         )
     except ForbiddenError as exc:
-        raise HTTPException(status_code=403, detail=str(exc)) from None
+        raise problem(403, exc) from None

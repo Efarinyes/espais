@@ -18,6 +18,7 @@ class Accio(StrEnum):
     CONVIDAR_COORDINADOR = "convidar_coordinador"
     VEURE_COORDINADORS = "veure_coordinadors"
     CANVIAR_PALETA = "canviar_paleta"
+    CANVIAR_IDIOMA = "canviar_idioma"
     CREAR_RESERVA = "crear_reserva"
     VEURE_RESERVES = "veure_reserves"
     VEURE_ANALISI = "veure_analisi"
@@ -52,6 +53,9 @@ POLITICA: dict[Accio, Regla] = {
     Accio.CANVIAR_PALETA: Regla(
         _RESPONSABLE, "només el responsable pot canviar els colors de l’entitat"
     ),
+    Accio.CANVIAR_IDIOMA: Regla(
+        _RESPONSABLE, "només el responsable pot canviar l’idioma de l’entitat"
+    ),
     Accio.CREAR_RESERVA: Regla(
         _COORDINADOR,
         "el responsable no crea reserves; reprograma o anul·la les dels coordinadors",
@@ -69,8 +73,8 @@ POLITICA: dict[Accio, Regla] = {
     ),
     Accio.REGISTRAR_ASSISTENCIA: Regla(
         _TOTS,
-        "no pots registrar l’assistència d’aquesta reserva",
-        "només qui ha fet la reserva pot registrar-ne l’assistència",
+        "no pots indicar les persones previstes d’aquesta reserva",
+        "només qui ha fet la reserva pot indicar-ne les persones previstes",
     ),
     Accio.REPROGRAMAR: Regla(
         _TOTS,
@@ -93,21 +97,22 @@ def permet(role: MembershipRole, accio: Accio) -> bool:
 
 def exigir_rol(role: MembershipRole, accio: Accio) -> None:
     if not permet(role, accio):
-        raise ForbiddenError(POLITICA[accio].denegat)
+        raise ForbiddenError(POLITICA[accio].denegat, code=f"forbidden.{accio.value}")
 
 
 def exigir_recurs_propi(role: MembershipRole, accio: Accio, *, propi: bool) -> None:
     exigir_rol(role, accio)
     alie = POLITICA[accio].alie
     if alie is not None and role == MembershipRole.COORDINATOR and not propi:
-        raise ForbiddenError(alie)
+        raise ForbiddenError(alie, code=f"forbidden.{accio.value}.alie")
 
 
 def exigir_reserva_no_gestionada(role: MembershipRole, *, gestionada: bool) -> None:
     """Una reserva modificada pel responsable ja només la canvia ell (ADR 0026)."""
     if role == MembershipRole.COORDINATOR and gestionada:
         raise ForbiddenError(
-            "el responsable ha modificat aquesta reserva i només ell la pot tornar a canviar"
+            "el responsable ha modificat aquesta reserva i només ell la pot tornar a canviar",
+            code="forbidden.reserva_gestionada",
         )
 
 

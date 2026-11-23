@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { FilaReserva } from "../calendari";
+import { t } from "../i18n";
 
 defineProps<{
   files: FilaReserva[];
@@ -20,15 +21,15 @@ const emit = defineEmits<{
     <div class="flex flex-wrap items-center justify-between gap-4">
       <h2 id="llista-reserves-periode" class="text-base font-semibold">{{ periode }}</h2>
       <div class="flex gap-2">
-        <button class="btn min-h-11" type="button" @click="emit('anterior')">Anterior</button>
-        <button class="btn min-h-11" type="button" @click="emit('seguent')">Següent</button>
+        <button class="btn min-h-11" type="button" @click="emit('anterior')">{{ t("comu.anterior") }}</button>
+        <button class="btn min-h-11" type="button" @click="emit('seguent')">{{ t("comu.seguent") }}</button>
       </div>
     </div>
 
-    <p v-if="carregant" class="mt-4" role="status">Carregant reserves…</p>
-    <p v-else-if="fallida && files.length === 0" class="mt-4" role="alert">No s’han pogut carregar les reserves.</p>
-    <p v-else-if="files.length === 0" class="mt-4">No hi ha reserves en aquest període.</p>
-    <ul v-else class="mt-4" aria-label="Reserves del període">
+    <p v-if="carregant" class="mt-4" role="status">{{ t("calendari.llistaReserves.carregant") }}</p>
+    <p v-else-if="fallida && files.length === 0" class="mt-4" role="alert">{{ t("calendari.llistaReserves.fallida") }}</p>
+    <p v-else-if="files.length === 0" class="mt-4">{{ t("calendari.llistaReserves.buida") }}</p>
+    <ul v-else class="mt-4" :aria-label="t('calendari.llistaReserves.aria')">
       <li
         v-for="fila in files"
         :key="fila.id"
@@ -49,7 +50,7 @@ const emit = defineEmits<{
           type="button"
           @click="emit('obrir', fila.id)"
         >
-          Obre
+          {{ t("comu.obre") }}
         </button>
       </li>
     </ul>

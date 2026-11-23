@@ -10,6 +10,7 @@ import RepartimentReserves from "../components/analisi/RepartimentReserves.vue";
 import ReservesPeriode from "../components/analisi/ReservesPeriode.vue";
 import { useAnalisi } from "../composables/useAnalisi";
 import { reservesExemple, resumExemple } from "../exempleAnalisi";
+import { t } from "../i18n";
 
 const { mes, resum: resumReal, reserves: reservesReals, carregant, error } = useAnalisi();
 const route = useRoute();
@@ -67,14 +68,14 @@ watch([espaiDestacat, resum], () => void desplaçaAEspai(), { immediate: true, f
   <main class="w-full max-w-5xl">
     <header class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div class="min-w-0 sm:max-w-lg">
-        <h1 class="titol-pantalla">Estadístiques</h1>
+        <h1 class="titol-pantalla">{{ t("analisi.titol") }}</h1>
         <p class="mt-1 text-base-content/80">
-          Com s’han fet servir els espais de l’entitat: ocupació i reserves.
+          {{ t("analisi.descripcio") }}
         </p>
       </div>
       <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
         <div class="flex items-center gap-2">
-          <label class="text-sm" for="mes">Mes</label>
+          <label class="text-sm" for="mes">{{ t("analisi.mes") }}</label>
           <input id="mes" v-model="mes" class="input min-h-11 w-auto" type="month" name="mes" />
         </div>
         <label class="flex min-h-11 cursor-pointer items-center gap-3">
@@ -85,19 +86,19 @@ watch([espaiDestacat, resum], () => void desplaçaAEspai(), { immediate: true, f
             style="--border: 1px"
             type="checkbox"
           />
-          <span>Mostra d’exemple</span>
+          <span>{{ t("analisi.mostraExemple") }}</span>
         </label>
       </div>
     </header>
 
     <div v-if="mostraExemple" class="alert mt-6" role="status">
-      <span>Això no són dades de la vostra entitat. Serveix per veure com queda la pàgina plena.</span>
+      <span>{{ t("analisi.avisExemple") }}</span>
     </div>
 
     <div v-if="error && !mostraExemple" class="alert alert-error mt-6" role="alert">
       <span>{{ error }}</span>
     </div>
-    <p v-else-if="carregant && !mostraExemple" class="mt-6">Carregant…</p>
+    <p v-else-if="carregant && !mostraExemple" class="mt-6">{{ t("comu.carregant") }}</p>
 
     <template v-else-if="resum">
       <section
@@ -105,9 +106,9 @@ watch([espaiDestacat, resum], () => void desplaçaAEspai(), { immediate: true, f
         class="mt-8 border-t border-base-content/15 pt-6"
         aria-labelledby="buit-espais-analisi"
       >
-        <h2 id="buit-espais-analisi" class="text-lg font-semibold">Encara no heu definit cap espai</h2>
-        <p class="mt-2">Sense espais no hi ha ocupació ni reserves a resumir.</p>
-        <RouterLink class="btn btn-primary mt-4 min-h-11" to="/espais/nou">Defineix el primer espai</RouterLink>
+        <h2 id="buit-espais-analisi" class="text-lg font-semibold">{{ t("analisi.senseEspais.titol") }}</h2>
+        <p class="mt-2">{{ t("analisi.senseEspais.text") }}</p>
+        <RouterLink class="btn btn-primary mt-4 min-h-11" to="/espais/nou">{{ t("espais.buit.definirPrimer") }}</RouterLink>
       </section>
 
       <template v-else>
@@ -123,11 +124,11 @@ watch([espaiDestacat, resum], () => void desplaçaAEspai(), { immediate: true, f
         <ComparativaEspais :espais="resum.spaces" :colors="colorsEspais" :destacat="espaiDestacat" />
 
         <section v-if="periodeBuit" class="mt-10" aria-labelledby="buit-periode">
-          <h2 id="buit-periode" class="text-lg font-semibold">Aquest mes no hi ha reserves</h2>
+          <h2 id="buit-periode" class="text-lg font-semibold">{{ t("analisi.periodeBuit.titol") }}</h2>
           <p class="mt-2">
-            Trieu un altre mes, mireu el calendari, o activeu la mostra d’exemple per veure com queda la pàgina.
+            {{ t("analisi.periodeBuit.text") }}
           </p>
-          <RouterLink class="btn btn-outline mt-4 min-h-11" to="/calendari">Calendari</RouterLink>
+          <RouterLink class="btn btn-outline mt-4 min-h-11" to="/calendari">{{ t("menu.calendari") }}</RouterLink>
         </section>
         <ReservesPeriode v-else :reserves="reserves" :colors="colorsEspais" />
       </template>

@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import type { ResumUsDto } from "./services/analisi";
 import type { ReservaDto } from "./services/reserves";
 
@@ -13,7 +14,7 @@ export function resumExemple(): ResumUsDto {
     spaces: [
       {
         space_id: "ex-sala",
-        space_name: "Sala gran",
+        space_name: t("landing.exemple.salaGran"),
         capacity: 80,
         confirmed_count: 8,
         cancelled_count: 1,
@@ -23,7 +24,7 @@ export function resumExemple(): ResumUsDto {
       },
       {
         space_id: "ex-assaig",
-        space_name: "Sala d’assaig",
+        space_name: t("landing.exemple.salaAssaig"),
         capacity: 25,
         confirmed_count: 6,
         cancelled_count: 1,
@@ -33,7 +34,7 @@ export function resumExemple(): ResumUsDto {
       },
       {
         space_id: "ex-taller",
-        space_name: "Taller",
+        space_name: t("landing.exemple.taller"),
         capacity: 16,
         confirmed_count: 3,
         cancelled_count: 1,
@@ -43,7 +44,7 @@ export function resumExemple(): ResumUsDto {
       },
       {
         space_id: "ex-pati",
-        space_name: "Pati cobert",
+        space_name: t("analisi.exemple.patiCobert"),
         capacity: 50,
         confirmed_count: 1,
         cancelled_count: 0,
@@ -60,7 +61,7 @@ export function reservesExemple(): ReservaDto[] {
     {
       id: "ex-r1",
       space_id: "ex-sala",
-      space_name: "Sala gran",
+      space_name: t("landing.exemple.salaGran"),
       starts_at: "2026-09-10T16:00:00Z",
       ends_at: "2026-09-10T18:00:00Z",
       status: "confirmed",
@@ -75,7 +76,7 @@ export function reservesExemple(): ReservaDto[] {
     {
       id: "ex-r2",
       space_id: "ex-assaig",
-      space_name: "Sala d’assaig",
+      space_name: t("landing.exemple.salaAssaig"),
       starts_at: "2026-09-12T09:00:00Z",
       ends_at: "2026-09-12T11:00:00Z",
       status: "confirmed",
@@ -90,7 +91,7 @@ export function reservesExemple(): ReservaDto[] {
     {
       id: "ex-r3",
       space_id: "ex-taller",
-      space_name: "Taller",
+      space_name: t("landing.exemple.taller"),
       starts_at: "2026-09-14T17:00:00Z",
       ends_at: "2026-09-14T19:00:00Z",
       status: "cancelled",

@@ -2,20 +2,16 @@
 
 from __future__ import annotations
 
-from app.adapters.public_origin import origen_public
+from app.adapters.public_origin import enllac_amb_idioma, origen_public
 from app.adapters.smtp_transport import SmtpTransport, smtp_config_from_env
+from app.i18n import translate
 from app.ports.password_reset_mail import NoPasswordResetMailer, PasswordResetMessage
 
 
-def text_recuperacio(token: str, origin: str) -> tuple[str, str]:
-    url = f"{origin}/recuperar#{token}"
-    subject = "Recupera l’accés a Espais"
-    body = (
-        "Has demanat una contrasenya nova a Espais. "
-        "Obre aquest enllaç per triar-la. Caduca al cap d’una hora.\n"
-        f"{url}\n"
-        "Si no ho has demanat tu, ignora aquest missatge."
-    )
+def text_recuperacio(token: str, origin: str, locale: str = "ca") -> tuple[str, str]:
+    url = enllac_amb_idioma(f"{origin}/recuperar", locale, token)
+    subject = translate(locale, "mail.reset.subject")
+    body = translate(locale, "mail.reset.body", url=url)
     return subject, body
 
 
@@ -30,7 +26,7 @@ class SmtpPasswordResetMailer:
     def send(self, message: PasswordResetMessage) -> None:
         if not self._origin:
             raise RuntimeError("sense origen públic per a l’enllaç de recuperació")
-        subject, body = text_recuperacio(message.token, self._origin)
+        subject, body = text_recuperacio(message.token, self._origin, message.locale)
         self._transport.send(to_addr=message.to_email, subject=subject, body=body)
 
 

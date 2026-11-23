@@ -2,6 +2,7 @@
 import { computed } from "vue";
 
 import { fraccio, repartimentReserves } from "../../analisi";
+import { t, tp } from "../../i18n";
 import type { ResumUsDto } from "../../services/analisi";
 import DonutGrafic from "./DonutGrafic.vue";
 
@@ -19,11 +20,11 @@ const parts = computed(() =>
     color: props.colors[espai.space_id] ?? "var(--color-primary-border)",
   })),
 );
-const etiqueta = computed(
-  () =>
-    `Reserves per espai: ${total.value} en total. ` +
-    espais.value.map((espai) => `${espai.space_name}, ${espai.confirmed_count}`).join("; ") +
-    ".",
+const etiqueta = computed(() =>
+  t("analisi.repartiment.etiqueta", {
+    total: total.value,
+    detall: espais.value.map((espai) => `${espai.space_name}, ${espai.confirmed_count}`).join("; "),
+  }),
 );
 
 function percentatge(part: number): string {
@@ -33,15 +34,15 @@ function percentatge(part: number): string {
 
 <template>
   <section class="@container" aria-labelledby="repartiment-titol" data-grafic="repartiment">
-    <h2 id="repartiment-titol" class="text-lg font-semibold">Reserves per espai</h2>
+    <h2 id="repartiment-titol" class="text-lg font-semibold">{{ t("analisi.repartiment.titol") }}</h2>
     <p v-if="espais.length === 0" class="mt-4 text-base-content/80">
-      No hi ha cap reserva confirmada en aquest període.
+      {{ t("analisi.repartiment.buit") }}
     </p>
     <div v-else class="mt-4 flex items-center gap-5 @sm:gap-8">
       <div class="w-32 shrink-0 @sm:w-40">
         <DonutGrafic :parts="parts" :etiqueta="etiqueta">
           <span class="text-2xl font-semibold tabular-nums leading-none @sm:text-3xl">{{ total }}</span>
-          <span class="mt-1 text-sm text-base-content/70">{{ total === 1 ? "reserva" : "reserves" }}</span>
+          <span class="mt-1 text-sm text-base-content/70">{{ tp("analisi.nomReserves", total) }}</span>
         </DonutGrafic>
       </div>
       <ul class="min-w-0 flex-1 space-y-2" data-llegenda-repartiment>

@@ -20,6 +20,7 @@ class SessionView:
     typology: str | None
     palette: str
     session_version: int
+    locale: str = "ca"
 
 
 class ResolveSession:
@@ -45,4 +46,5 @@ class ResolveSession:
             typology=entity.typology,
             palette=entity.palette,
             session_version=user.session_version,
+            locale=entity.locale,
         )

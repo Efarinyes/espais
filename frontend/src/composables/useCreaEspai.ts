@@ -2,6 +2,7 @@ import { ref } from "vue";
 import { useRouter } from "vue-router";
 
 import { diesAFinestres } from "../disponibilitat";
+import { t } from "../i18n";
 import { ApiError } from "../services/http";
 import { requireEspaisApi } from "../services/espais";
 import { useSessioStore } from "../stores/sessio";
@@ -32,13 +33,13 @@ export function useCreaEspai() {
       await router.push({ name: "espais" });
     } catch (err) {
       if (err instanceof ApiError && err.status === 409) {
-        errorGlobal.value = "Aquest nom d’espai ja existeix a l’entitat.";
+        errorGlobal.value = t("espais.error.nomDuplicat");
       } else if (err instanceof ApiError && err.status === 403) {
-        errorGlobal.value = "Només el responsable pot definir espais.";
+        errorGlobal.value = t("espais.error.nomesResponsable");
       } else if (err instanceof ApiError) {
         errorGlobal.value = err.message;
       } else {
-        errorGlobal.value = "No s’ha pogut desar l’espai.";
+        errorGlobal.value = t("espais.error.desar");
       }
     } finally {
       enviant.value = false;

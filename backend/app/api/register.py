@@ -3,7 +3,7 @@
 from collections.abc import Callable
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request
+from fastapi import APIRouter, BackgroundTasks, Depends, Request
 from pydantic import BaseModel, Field
 
 from app.api.client_ip import client_ip
@@ -12,11 +12,15 @@ from app.api.deps import (
     get_email_verification_request,
     get_identity_http,
 )
+from app.api.locale import request_locale
+from app.api.problems import problem
 from app.domain.errors import (
     DuplicateEmailError,
     InvalidEmailVerificationError,
     InvalidRegistrationError,
 )
+from app.domain.locale import is_supported_locale
+from app.i18n import translate
 from app.usecases.confirm_email_verification import ConfirmEmailVerificationCommand
 from app.usecases.issue_email_verification import IssueEmailVerificationCommand
 from app.usecases.register_entity import RegisterEntityCommand
@@ -24,32 +28,13 @@ from app.usecases.request_email_verification import RequestEmailVerificationComm
 
 router = APIRouter()
 
-DETALL_REGISTRE_NO_COMPLETAT = (
-    "No s’ha pogut completar el registre. Revisa les dades o inicia la sessió."
-)
-DETALL_ENVIAT = (
-    "T’hem enviat un correu per verificar l’adreça. "
-    "Obre l’enllaç per activar el compte. Caduca al cap de 24 hores."
-)
-DETALL_SENSE_CORREU = (
-    "El compte s’ha creat, però no hem pogut enviar el correu de verificació. Demana’n un altre."
-)
-DETALL_REENVIAMENT = (
-    "Si aquest correu té un registre pendent de verificar, rebràs un enllaç. "
-    "Caduca al cap de 24 hores."
-)
-DETALL_ENLLAC = "Aquest enllaç no és vàlid o ha caducat. Demana’n un de nou."
-DETALL_VERIFICAT = (
-    "El correu s’ha verificat i l’entitat ja està activa. Ara pots iniciar sessió."
-)
-
-
 class RegisterEntityRequest(BaseModel):
     entity_name: str
     typology: str | None = None
     responsible_name: str
     email: str
     password: str = Field(min_length=1)
+    locale: str | None = None
 
 
 class RegisterEntityResponse(BaseModel):
@@ -72,8 +57,12 @@ class VerificationConfirmRequest(BaseModel):
 @router.post("/registre", status_code=201, response_model=RegisterEntityResponse)
 def register(
     body: RegisterEntityRequest,
+    request: Request,
     identity: Annotated[IdentityHttp, Depends(get_identity_http)],
 ) -> RegisterEntityResponse:
+    # L’idioma de l’entitat és el que tria el formulari; sense valor, el de la petició.
+    locale = body.locale if body.locale is not None else request_locale(request)
+    message_locale = locale if is_supported_locale(locale) else request_locale(request)
     try:
         result = identity.register.execute(
             RegisterEntityCommand(
@@ -82,19 +71,19 @@ def register(
                 responsible_name=body.responsible_name,
                 email=body.email,
                 password=body.password,
+                locale=locale,
             )
         )
     except DuplicateEmailError:
-        raise HTTPException(status_code=400, detail=DETALL_REGISTRE_NO_COMPLETAT) from None
+        raise problem(400, "register.not_completed") from None
     except InvalidRegistrationError as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from None
+        raise problem(400, exc) from None
 
     lliurament = identity.issue_verification.execute(
         IssueEmailVerificationCommand(user_id=result.user_id)
     )
-    if lliurament == "sent":
-        return RegisterEntityResponse(detall=DETALL_ENVIAT, lliurament=lliurament)
-    return RegisterEntityResponse(detall=DETALL_SENSE_CORREU, lliurament=lliurament)
+    clau = "register.sent" if lliurament == "sent" else "register.no_mail"
+    return RegisterEntityResponse(detall=translate(message_locale, clau), lliurament=lliurament)
 
 
 @router.post("/registre/verificacio", response_model=VerificationResponse)
@@ -111,16 +100,17 @@ def request_verification(
         run,
         RequestEmailVerificationCommand(email=body.email, ip=client_ip(request)),
     )
-    return VerificationResponse(detall=DETALL_REENVIAMENT)
+    return VerificationResponse(detall=translate(request_locale(request), "register.resend"))
 
 
 @router.post("/registre/verificacio/confirmacio", response_model=VerificationResponse)
 def confirm_verification(
     body: VerificationConfirmRequest,
+    request: Request,
     identity: Annotated[IdentityHttp, Depends(get_identity_http)],
 ) -> VerificationResponse:
     try:
         identity.confirm_verification.execute(ConfirmEmailVerificationCommand(token=body.token))
     except InvalidEmailVerificationError:
-        raise HTTPException(status_code=410, detail=DETALL_ENLLAC) from None
-    return VerificationResponse(detall=DETALL_VERIFICAT)
+        raise problem(410, "link.invalid") from None
+    return VerificationResponse(detall=translate(request_locale(request), "register.verified"))

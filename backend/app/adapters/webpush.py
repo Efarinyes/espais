@@ -85,6 +85,7 @@ class PywebpushGateway:
                 "body": message.body,
                 "url": message.url,
                 "tag": message.tag,
+                "lang": message.lang,
             },
             ensure_ascii=False,
         )

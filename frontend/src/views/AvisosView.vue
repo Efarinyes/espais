@@ -4,6 +4,7 @@ import { RouterLink, useRoute } from "vue-router";
 
 import ActivaPush from "../components/ActivaPush.vue";
 import { useAvisos } from "../composables/useAvisos";
+import { t } from "../i18n";
 import {
   AVIS_MODIFICADA,
   descripcioCanvis,
@@ -31,9 +32,9 @@ onMounted(async () => {
 
 <template>
   <main class="mx-auto w-full max-w-md">
-    <h1 class="titol-pantalla">Avisos</h1>
+    <h1 class="titol-pantalla">{{ t("avisos.titol") }}</h1>
     <p class="mt-2 text-base-content/80">
-      Canvis que el responsable ha fet a les teves reserves. Pots arxivar els ja llegits; s’esborren al cap de tres setmanes.
+      {{ t("avisos.descripcio") }}
     </p>
 
     <ActivaPush class="mt-6" />
@@ -41,7 +42,7 @@ onMounted(async () => {
     <div v-if="error" class="alert alert-error mt-6" role="alert">
       <span>{{ error }}</span>
     </div>
-    <p v-if="carregant && avisos.length === 0" class="mt-6">Carregant…</p>
+    <p v-if="carregant && avisos.length === 0" class="mt-6">{{ t("comu.carregant") }}</p>
 
     <section
       v-else-if="!carregant && avisos.length === 0"
@@ -49,12 +50,12 @@ onMounted(async () => {
       aria-labelledby="buit-avisos"
     >
       <div class="card-body">
-        <h2 id="buit-avisos" class="card-title">No tens avisos</h2>
-        <p>Quan el responsable modifiqui o anul·li una reserva teva, t’apareixerà aquí.</p>
+        <h2 id="buit-avisos" class="card-title">{{ t("avisos.buit.titol") }}</h2>
+        <p>{{ t("avisos.buit.text") }}</p>
       </div>
     </section>
 
-    <ul v-else-if="avisos.length" class="mt-6 space-y-3" aria-label="Avisos">
+    <ul v-else-if="avisos.length" class="mt-6 space-y-3" :aria-label="t('avisos.llistaAria')">
       <li v-for="avis in avisos" :id="`avis-${avis.id}`" :key="avis.id">
         <article
           class="card bg-base-100 shadow-sm border-s-4"
@@ -71,27 +72,31 @@ onMounted(async () => {
               <span class="badge" :class="avis.type === AVIS_MODIFICADA ? 'badge-warning' : 'badge-error'">
                 {{ etiquetaAvis(avis) }}
               </span>
-              <span v-if="!avis.read_at" class="badge badge-primary badge-outline">No llegit</span>
-              <span v-else class="text-sm text-base-content/70">Llegit</span>
+              <span v-if="!avis.read_at" class="badge badge-primary badge-outline">{{ t("avisos.noLlegit") }}</span>
+              <span v-else class="text-sm text-base-content/70">{{ t("avisos.llegit") }}</span>
             </div>
             <h2 class="card-title text-base" :class="avis.read_at ? 'font-medium' : 'font-semibold'">
               {{ titolReservaAvis(avis) }}
             </h2>
             <p class="text-base-content/80">{{ missatgeAvis(avis) }}</p>
             <p>
-              <span class="font-medium">Horari original:</span>
+              <span class="font-medium">{{ t("avisos.horariOriginal") }}</span>
               {{ intervalMadrid(avis.starts_at, avis.ends_at) }}
             </p>
             <p v-if="avis.type === AVIS_MODIFICADA && avis.new_starts_at && avis.new_ends_at">
-              <span class="font-medium">Nou horari:</span>
+              <span class="font-medium">{{ t("avisos.nouHorari") }}</span>
               {{ intervalMadrid(avis.new_starts_at, avis.new_ends_at) }}
             </p>
             <div v-if="seleccionat === avis.id" class="mt-2 space-y-1 text-base-content/80">
               <p v-if="descripcioCanvis(avis.changes)">{{ descripcioCanvis(avis.changes) }}</p>
               <p>
-                Ho ha fet {{ avis.responsible_name }}<template v-if="avis.reason">. Motiu: {{ avis.reason }}</template>.
+                {{
+                  avis.reason
+                    ? t("avisos.hoHaFetMotiu", { nom: avis.responsible_name, motiu: avis.reason })
+                    : t("avisos.hoHaFet", { nom: avis.responsible_name })
+                }}
               </p>
-              <p class="text-sm">Avís rebut el {{ dataHoraMadrid(avis.created_at) }}.</p>
+              <p class="text-sm">{{ t("avisos.rebut", { data: dataHoraMadrid(avis.created_at) }) }}</p>
             </div>
           </button>
           <div class="card-actions justify-end gap-2 px-8 pb-6 pt-0">
@@ -99,20 +104,20 @@ onMounted(async () => {
               v-if="enllacReserva(avis)"
               class="btn btn-outline min-h-11"
               :to="enllacReserva(avis)!"
-              :aria-label="`Veure la reserva: ${titolReservaAvis(avis)}`"
+              :aria-label="t('avisos.veureReservaAria', { titol: titolReservaAvis(avis) })"
               @click="obrir(avis.id)"
             >
-              Veure la reserva
+              {{ t("avisos.veureReserva") }}
             </RouterLink>
             <button
               v-if="avis.read_at"
               class="btn btn-ghost min-h-11"
               type="button"
               :disabled="arxivant === avis.id"
-              :aria-label="`Arxiva ${titolReservaAvis(avis)}`"
+              :aria-label="t('avisos.arxivaAria', { titol: titolReservaAvis(avis) })"
               @click="arxivar(avis.id)"
             >
-              Arxiva
+              {{ t("avisos.arxiva") }}
             </button>
           </div>
         </article>

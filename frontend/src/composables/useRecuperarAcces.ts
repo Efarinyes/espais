@@ -2,6 +2,7 @@ import { reactive, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 
 import { decodificaToken, fragmentCru, treuFragment } from "../enllacFragment";
+import { t } from "../i18n";
 import { ApiError } from "../services/http";
 import { requireIdentityApi } from "../services/identitat";
 import { useSessioStore } from "../stores/sessio";
@@ -55,13 +56,13 @@ export function useRecuperarAcces() {
   );
 
   function validaEmail(): boolean {
-    errorsCamp.email = camps.email.trim() ? "" : "L’email és obligatori.";
+    errorsCamp.email = camps.email.trim() ? "" : t("camp.emailObligatori");
     return !errorsCamp.email;
   }
 
   function validaContrasenya(): boolean {
     errorsCamp.password =
-      camps.password.length >= 8 ? "" : "La contrasenya ha de tenir com a mínim 8 caràcters.";
+      camps.password.length >= 8 ? "" : t("camp.contrasenyaCurta");
     return !errorsCamp.password;
   }
 
@@ -76,7 +77,7 @@ export function useRecuperarAcces() {
       const resposta = await api.demanarRecuperacio(camps.email.trim());
       missatge.value = resposta.detall;
     } catch {
-      errorGlobal.value = "No s’ha pogut enviar la sol·licitud.";
+      errorGlobal.value = t("registre.errorSolicitud");
     } finally {
       enviant.value = false;
     }
@@ -104,7 +105,7 @@ export function useRecuperarAcces() {
       } else if (err instanceof ApiError) {
         errorGlobal.value = err.message;
       } else {
-        errorGlobal.value = "No s’ha pogut desar la contrasenya.";
+        errorGlobal.value = t("recuperar.errorDesar");
       }
     } finally {
       enviant.value = false;

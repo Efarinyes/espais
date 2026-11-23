@@ -1,5 +1,6 @@
 import { onMounted, ref } from "vue";
 
+import { t } from "../i18n";
 import { ApiError } from "../services/http";
 import { requireEspaisApi } from "../services/espais";
 import type { EspaiDto } from "../services/espais";
@@ -26,7 +27,7 @@ export function useLlistaEspais() {
       error.value =
         err instanceof ApiError && err.message
           ? err.message
-          : "No s’han pogut carregar els espais.";
+          : t("espais.errorCarrega");
     } finally {
       carregant.value = false;
     }

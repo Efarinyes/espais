@@ -14,6 +14,7 @@ export type SessioDto = {
   user_name: string;
   typology: string | null;
   palette?: string;
+  locale?: string;
 };
 
 export type RegistreInput = {
@@ -22,6 +23,7 @@ export type RegistreInput = {
   responsible_name: string;
   email: string;
   password: string;
+  locale?: string;
 };
 
 export type LliuramentVerificacio = "sent" | "unavailable" | "failed";
@@ -43,6 +45,7 @@ export type InvitacioDto = {
 export type InvitacioPreviewDto = {
   email: string;
   entity_name: string;
+  locale?: string;
 };
 
 export type CoordinadorDto = {
@@ -61,6 +64,7 @@ export type IdentityApi = {
   confirmarCodiDeSessio(challengeId: string, code: string, channel: string): Promise<SessioDto>;
   obtenirSessio(token: string): Promise<Omit<SessioDto, "token">>;
   actualitzarPaleta(token: string, palette: string): Promise<{ palette: string }>;
+  actualitzarIdioma(token: string, locale: string): Promise<{ locale: string }>;
   llistarCoordinadors(token: string): Promise<CoordinadorDto[]>;
   convidarCoordinador(token: string, email: string): Promise<InvitacioDto>;
   obtenirInvitacio(inviteToken: string): Promise<InvitacioPreviewDto>;
@@ -93,6 +97,7 @@ export function createIdentityApi(baseUrl = ""): IdentityApi {
           responsible_name: input.responsible_name,
           email: input.email,
           password: input.password,
+          ...(input.locale ? { locale: input.locale } : {}),
         }),
       });
     },
@@ -120,6 +125,14 @@ export function createIdentityApi(baseUrl = ""): IdentityApi {
         method: "PATCH",
         token,
         body: JSON.stringify({ palette }),
+      });
+    },
+
+    async actualitzarIdioma(token, locale) {
+      return fetchApi<{ locale: string }>(`${baseUrl}/entitat/idioma`, {
+        method: "PATCH",
+        token,
+        body: JSON.stringify({ locale }),
       });
     },
 

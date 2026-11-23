@@ -50,6 +50,10 @@ ADR [0001](adr/0001-multi-tenant-una-app.md).
 
 Analogia Angular: Composition API ≈ lògica; `provide`/`inject` ≈ DI; reactivitat Vue 3 ≈ signals.
 
+## Idioma (ADR 0028)
+
+`entities.locale` (`ca`/`es`/`en`). El backend resol l’idioma de la petició (`request.state.locale`): entitat de la sessió o, en rutes públiques, capçalera `X-Espais-Idioma`; mai `Accept-Language`. Els errors porten `code` i els textos viuen a `backend/app/i18n/`. El frontend té el seu mòdul (`frontend/src/i18n`, sense dependències per la CSP) i envia la capçalera a cada petició.
+
 ## Directori (Fase 1)
 
 ```

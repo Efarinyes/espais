@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { setIdioma } from "../i18n";
 import { ApiError, fetchApi } from "./http";
 
 function resposta(status: number, cos: string): Response {
@@ -72,5 +73,23 @@ describe("fetchApi", () => {
     const headers = new Headers(init.headers);
     expect(headers.get("Authorization")).toBe("Bearer abc");
     expect(headers.get("Content-Type")).toBeNull();
+  });
+});
+
+describe("fetchApi i idioma", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    setIdioma("ca", { recordar: false });
+  });
+
+  it("envia X-Espais-Idioma amb l’idioma actual", async () => {
+    const fetchSimulat = vi.fn(async () => resposta(200, "{}"));
+    vi.stubGlobal("fetch", fetchSimulat);
+    setIdioma("en", { recordar: false });
+
+    await fetchApi("/x");
+
+    const [, opcions] = fetchSimulat.mock.calls[0] as unknown as [string, RequestInit];
+    expect(new Headers(opcions.headers).get("X-Espais-Idioma")).toBe("en");
   });
 });

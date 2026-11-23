@@ -3,7 +3,7 @@ import "temporal-polyfill/global";
 
 import {
   arrodoneixInici,
-  ERROR_PERSONES_PREVISTES,
+  errorPersonesPrevistes,
   franjaDesDeInici,
   parseCompteAssistencia,
   type FranjaReserva,
@@ -15,6 +15,7 @@ import {
   weekdayDelModel,
   type FinestraDto,
 } from "../disponibilitat";
+import { t } from "../i18n";
 import { ApiError } from "../services/http";
 import { requireReservesApi, type ReservaDto } from "../services/reserves";
 import { useSessioStore } from "../stores/sessio";
@@ -37,13 +38,13 @@ export function avaluarFranja(
   durada: number,
 ): { ok: true; franja: FranjaReserva } | { ok: false; error: string } {
   if (!diaObert(windows, weekdayDelModel(dateTime))) {
-    return { ok: false, error: "Aquest dia no és accessible." };
+    return { ok: false, error: t("reserva.error.diaNoAccessible") };
   }
   let inici = arrodoneixInici(dateTime);
   if (!clicDinsFinestra(windows, inici, durada)) {
     const encaixat = encaixaClicAFinestra(windows, inici, durada);
     if (!encaixat) {
-      return { ok: false, error: "Aquesta hora queda fora de l’horari de l’espai." };
+      return { ok: false, error: t("reserva.error.foraHorari") };
     }
     inici = encaixat;
   }
@@ -76,7 +77,7 @@ export function useCreacioReserva(deps: CreacioReservaDeps) {
     const brut = deps.previsio().trim();
     const previsio = parseCompteAssistencia(brut);
     if (brut !== "" && previsio == null) {
-      deps.mostrarError(ERROR_PERSONES_PREVISTES);
+      deps.mostrarError(errorPersonesPrevistes());
       return null;
     }
     deps.enviant.value = true;
@@ -100,17 +101,17 @@ export function useCreacioReserva(deps: CreacioReservaDeps) {
       deps.reservesCarregades.value = [...deps.reservesCarregades.value, resultat];
       if (previsioPerduda) {
         deps.mostrarError(
-          "La reserva s’ha creat, però no s’han pogut desar les persones previstes. Les pots afegir des de la reserva.",
+          t("personesPrevistes.reservaCreadaSenseCompte"),
         );
       }
       return resultat;
     } catch (err) {
       if (err instanceof ApiError && err.status === 409) {
-        deps.mostrarError("Aquest interval ja està ocupat.");
+        deps.mostrarError(t("reserva.error.intervalOcupat"));
       } else if (err instanceof ApiError) {
         deps.mostrarError(err.message);
       } else {
-        deps.mostrarError("No s’ha pogut crear la reserva.");
+        deps.mostrarError(t("reserva.error.crear"));
       }
       return null;
     } finally {

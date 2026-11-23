@@ -1,5 +1,6 @@
 import { inject, ref } from "vue";
 
+import { t } from "../i18n";
 import {
   createNavegadorPush,
   navegadorPushKey,
@@ -124,7 +125,7 @@ export function usePush(deps: { api?: PushApi | null; navegador?: NavegadorPush 
       localStorage.removeItem(CLAU_PUSH_DESACTIVAT);
       estat.value = "actiu";
     } catch {
-      error.value = "No s’han pogut activar les notificacions d’aquest dispositiu. Els avisos continuen sortint aquí.";
+      error.value = t("push.errorActivar");
     } finally {
       ocupat.value = false;
     }
@@ -144,7 +145,7 @@ export function usePush(deps: { api?: PushApi | null; navegador?: NavegadorPush 
       }
       estat.value = "inactiu";
     } catch {
-      error.value = "No s’han pogut desactivar les notificacions d’aquest dispositiu.";
+      error.value = t("push.errorDesactivar");
     } finally {
       ocupat.value = false;
     }

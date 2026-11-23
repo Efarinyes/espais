@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { AvisEnviatDto } from "../../services/avisosEnviats";
 import { AVIS_MODIFICADA, descripcioCanvis, etiquetaAvis } from "../../services/avisos";
+import { t } from "../../i18n";
 import { dataHoraMadrid, diaMadrid, horariMadrid } from "../../utils/formatData";
 
 defineProps<{
@@ -15,15 +16,15 @@ function ambNouHorari(avis: AvisEnviatDto): boolean {
 <template>
   <table class="w-full text-start" data-avisos-taula>
     <caption class="sr-only">
-      Avisos enviats als coordinadors, del més recent al més antic
+      {{ t("enviats.taula.caption") }}
     </caption>
     <thead>
       <tr class="border-b border-base-content/20 text-sm text-base-content/70">
-        <th scope="col" class="py-2 pe-3 text-start font-medium">Avís</th>
-        <th scope="col" class="py-2 pe-3 text-start font-medium">Espai i coordinador</th>
-        <th scope="col" class="py-2 pe-3 text-start font-medium">Horari original</th>
-        <th scope="col" class="py-2 pe-3 text-start font-medium">Nou horari</th>
-        <th scope="col" class="py-2 text-start font-medium">Enviat i lectura</th>
+        <th scope="col" class="py-2 pe-3 text-start font-medium">{{ t("enviats.taula.avis") }}</th>
+        <th scope="col" class="py-2 pe-3 text-start font-medium">{{ t("enviats.taula.espaiCoordinador") }}</th>
+        <th scope="col" class="py-2 pe-3 text-start font-medium">{{ t("enviats.taula.horariOriginal") }}</th>
+        <th scope="col" class="py-2 pe-3 text-start font-medium">{{ t("enviats.taula.nouHorari") }}</th>
+        <th scope="col" class="py-2 text-start font-medium">{{ t("enviats.taula.enviatLectura") }}</th>
       </tr>
     </thead>
     <tbody>
@@ -62,17 +63,17 @@ function ambNouHorari(avis: AvisEnviatDto): boolean {
             </span>
           </template>
           <span v-else class="text-base-content/70">
-            <span aria-hidden="true">—</span><span class="sr-only">Sense nou horari</span>
+            <span aria-hidden="true">—</span><span class="sr-only">{{ t("enviats.taula.senseNouHorari") }}</span>
           </span>
         </td>
         <td class="py-4">
-          <span v-if="avis.read_at" class="badge badge-success badge-outline">Llegit</span>
-          <span v-else class="badge badge-outline">Pendent de lectura</span>
+          <span v-if="avis.read_at" class="badge badge-success badge-outline">{{ t("avisos.llegit") }}</span>
+          <span v-else class="badge badge-outline">{{ t("enviats.pendentLectura") }}</span>
           <span class="mt-1 block whitespace-nowrap text-sm text-base-content/70">
-            Enviat {{ dataHoraMadrid(avis.created_at) }}
+            {{ t("enviats.taula.enviat", { data: dataHoraMadrid(avis.created_at) }) }}
           </span>
           <span v-if="avis.read_at" class="block whitespace-nowrap text-sm text-base-content/70">
-            Llegit {{ dataHoraMadrid(avis.read_at) }}
+            {{ t("enviats.taula.llegit", { data: dataHoraMadrid(avis.read_at) }) }}
           </span>
         </td>
       </tr>

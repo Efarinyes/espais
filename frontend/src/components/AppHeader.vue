@@ -3,6 +3,7 @@ import { computed } from "vue";
 import { RouterLink } from "vue-router";
 
 import SelectorAparenca from "./SelectorAparenca.vue";
+import { t } from "../i18n";
 import { destiDespresSessio } from "../navegacio";
 import { useSessioStore } from "../stores/sessio";
 
@@ -20,21 +21,21 @@ const iniciLogo = computed(() => destiDespresSessio(sessio.role));
         <div :class="sessio.iniciada ? '' : 'max-lg:hidden'">
           <SelectorAparenca />
         </div>
-        <nav v-if="!sessio.iniciada" class="hidden flex-none lg:block" aria-label="Accés">
+        <nav v-if="!sessio.iniciada" class="hidden flex-none lg:block" :aria-label="t('comu.accesAria')">
           <ul class="flex flex-wrap items-center justify-end gap-1">
             <li>
-              <RouterLink class="btn btn-ghost min-h-11" to="/iniciar-sessio">Inicia sessió</RouterLink>
+              <RouterLink class="btn btn-ghost min-h-11" to="/iniciar-sessio">{{ t("comu.inicia") }}</RouterLink>
             </li>
             <li>
-              <RouterLink class="btn btn-primary min-h-11" to="/registre">Registra l’entitat</RouterLink>
+              <RouterLink class="btn btn-primary min-h-11" to="/registre">{{ t("comu.registra") }}</RouterLink>
             </li>
           </ul>
         </nav>
       </div>
     </div>
-    <nav v-if="!sessio.iniciada" class="flex gap-2 px-4 pb-3 lg:hidden" aria-label="Accés al mòbil">
-      <RouterLink class="btn btn-ghost min-h-11 flex-1" to="/iniciar-sessio">Inicia sessió</RouterLink>
-      <RouterLink class="btn btn-primary min-h-11 flex-1" to="/registre">Registra l’entitat</RouterLink>
+    <nav v-if="!sessio.iniciada" class="flex gap-2 px-4 pb-3 lg:hidden" :aria-label="t('comu.accesMobilAria')">
+      <RouterLink class="btn btn-ghost min-h-11 flex-1" to="/iniciar-sessio">{{ t("comu.inicia") }}</RouterLink>
+      <RouterLink class="btn btn-primary min-h-11 flex-1" to="/registre">{{ t("comu.registra") }}</RouterLink>
     </nav>
   </header>
 </template>

@@ -4,11 +4,17 @@ from datetime import time
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 
 from app.api.deps import SpacesHttp, get_spaces_http, require_session
-from app.domain.errors import DuplicateSpaceNameError, ForbiddenError, InvalidSpaceError, SpaceNotFoundError
+from app.api.problems import problem
+from app.domain.errors import (
+    DuplicateSpaceNameError,
+    ForbiddenError,
+    InvalidSpaceError,
+    SpaceNotFoundError,
+)
 from app.domain.space import AvailabilityWindow, Space
 from app.usecases.create_space import CreateSpaceCommand
 from app.usecases.resolve_session import SessionView
@@ -92,14 +98,11 @@ def create_space(
             )
         )
     except ForbiddenError as exc:
-        raise HTTPException(status_code=403, detail=str(exc)) from None
+        raise problem(403, exc) from None
     except DuplicateSpaceNameError:
-        raise HTTPException(
-            status_code=409,
-            detail="aquest nom d’espai ja existeix a l’entitat",
-        ) from None
+        raise problem(409, "space.name_duplicate") from None
     except InvalidSpaceError as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from None
+        raise problem(400, exc) from None
 
     return _to_response(result.space)
 
@@ -121,7 +124,7 @@ def get_space(
     try:
         space = spaces.get.execute(view.entity_id, space_id)
     except SpaceNotFoundError:
-        raise HTTPException(status_code=404, detail="aquest espai no existeix a l’entitat") from None
+        raise problem(404, "space.not_found") from None
     return _to_response(space)
 
 
@@ -148,14 +151,11 @@ def update_space(
             )
         )
     except SpaceNotFoundError:
-        raise HTTPException(status_code=404, detail="aquest espai no existeix a l’entitat") from None
+        raise problem(404, "space.not_found") from None
     except ForbiddenError as exc:
-        raise HTTPException(status_code=403, detail=str(exc)) from None
+        raise problem(403, exc) from None
     except DuplicateSpaceNameError:
-        raise HTTPException(
-            status_code=409,
-            detail="aquest nom d’espai ja existeix a l’entitat",
-        ) from None
+        raise problem(409, "space.name_duplicate") from None
     except InvalidSpaceError as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from None
+        raise problem(400, exc) from None
     return _to_response(result.space)

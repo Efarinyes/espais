@@ -132,6 +132,7 @@ describe("TaulerLayout", () => {
       "Estadístiques",
       "Convida coordinadors",
       "Tria els colors",
+      "Tria l’idioma",
     ]);
     expect(nav.get("#grup-administracio").text()).toBe("Administració");
     expect(nav.get("a[href='/espais']").attributes("aria-current")).toBe("page");
@@ -157,6 +158,7 @@ describe("TaulerLayout", () => {
       "Estadístiques",
       "Convida coordinadors",
       "Tria els colors",
+      "Tria l’idioma",
     ]);
     const surt = nav.get("button");
     expect(surt.text()).toBe("Surt");

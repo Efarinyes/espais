@@ -8,31 +8,36 @@ from uuid import UUID
 
 from app.adapters.smtp_transport import SmtpConfig, SmtpTransport, smtp_config_from_env
 from app.domain.notification import Notification, NotificationType
+from app.domain.notification_text import descripcio_interval
+from app.i18n import translate
 
 logger = logging.getLogger("espais.notifier")
 
 
 def text_correu(notification: Notification) -> tuple[str, str]:
+    """Assumpte i cos del correu d’un avís, en l’idioma de l’entitat (ADR 0028)."""
     payload = notification.payload
+    locale = payload.locale
+    interval = descripcio_interval(payload.starts_at, payload.ends_at, locale)
     if notification.type == NotificationType.RESERVATION_RESCHEDULED:
-        interval = f"{payload.starts_at}–{payload.ends_at}"
         if payload.new_starts_at and payload.new_ends_at:
-            interval = f"{interval} → {payload.new_starts_at}–{payload.new_ends_at}"
-        subject = f"Reserva reprogramada: {payload.space_name}"
-        body = (
-            f"{payload.entity_name}: s’ha canviat l’horari de {payload.space_name} "
-            f"({interval}). Ho ha fet {payload.responsible_name}."
-        )
+            nou = descripcio_interval(payload.new_starts_at, payload.new_ends_at, locale)
+            interval = f"{interval} → {nou}"
+        clau = "notice.mail.rescheduled"
     else:
-        subject = f"Reserva anul·lada: {payload.space_name}"
-        body = (
-            f"{payload.entity_name}: s’ha anul·lat la reserva de {payload.space_name} "
-            f"({payload.starts_at}–{payload.ends_at}). "
-            f"Ho ha fet {payload.responsible_name}."
-        )
+        clau = "notice.mail.cancelled"
+    subject = translate(locale, f"{clau}.subject", space=payload.space_name)
+    body = translate(
+        locale,
+        f"{clau}.body",
+        entity=payload.entity_name,
+        space=payload.space_name,
+        interval=interval,
+        responsible=payload.responsible_name,
+    )
     if payload.reason:
-        body += f" Motiu: {payload.reason}."
-    body += " Obre Espais per veure l’avís."
+        body += translate(locale, "notice.mail.reason", reason=payload.reason)
+    body += translate(locale, "notice.mail.open")
     return subject, body
 
 

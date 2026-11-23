@@ -4,6 +4,7 @@ import { createMemoryHistory, createRouter } from "vue-router";
 import { defineComponent } from "vue";
 import { flushPromises, mount } from "@vue/test-utils";
 
+import { setIdioma } from "../i18n";
 import { useRegistre } from "./useRegistre";
 import { ApiError } from "../services/http";
 import { identityApiKey, type IdentityApi, type SessioDto } from "../services/identitat";
@@ -89,6 +90,24 @@ describe("useRegistre", () => {
     expect(wrapper.vm.pendent).toBe(true);
     expect(wrapper.vm.missatge).toContain("correu");
     expect(router.currentRoute.value.name).toBe("registre");
+  });
+
+  it("envia l’idioma triat per a l’entitat nova", async () => {
+    let enviat: { locale?: string } | undefined;
+    const { wrapper } = muntar({
+      registrar: async (dades) => {
+        enviat = dades;
+        return { detall: "T’hem enviat un correu.", lliurament: "sent" as const };
+      },
+    });
+    wrapper.vm.camps.entity_name = "AAVV";
+    wrapper.vm.camps.responsible_name = "Anna";
+    wrapper.vm.camps.email = "anna@example.com";
+    wrapper.vm.camps.password = "secret123";
+    wrapper.vm.idiomaEntitat = "es";
+    await wrapper.vm.enviar();
+    expect(enviat?.locale).toBe("es");
+    setIdioma("ca", { recordar: false });
   });
 
   it("mentre el primer registre no ha respost, un segon clic no fa una altra petició", async () => {

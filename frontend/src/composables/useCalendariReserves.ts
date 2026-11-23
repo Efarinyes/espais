@@ -18,6 +18,7 @@ import {
   type AmbitVista,
   type FranjaReserva,
 } from "../calendari";
+import { t } from "../i18n";
 import { intervalMadrid } from "../utils/formatData";
 import { type FinestraDto } from "../disponibilitat";
 import { useAnulacioReserva } from "./useAnulacioReserva";
@@ -128,7 +129,10 @@ export function useCalendariReserves() {
     if (!pendent.value || !espaiSeleccionat.value) {
       return "";
     }
-    return `Reservar ${espaiSeleccionat.value.name}, ${intervalMadrid(pendent.value.starts_at, pendent.value.ends_at)}?`;
+    return t("calendari.resumReservar", {
+      espai: espaiSeleccionat.value.name,
+      interval: intervalMadrid(pendent.value.starts_at, pendent.value.ends_at),
+    });
   });
 
   const resumDetall = computed(() => {
@@ -182,7 +186,7 @@ export function useCalendariReserves() {
       espais.value = await espaisApi.llistar(sessio.token);
       aplicarEspaiDeRuta();
     } catch (err) {
-      error.value = err instanceof ApiError ? err.message : "No s’han pogut carregar els espais.";
+      error.value = err instanceof ApiError ? err.message : t("calendari.errorEspais");
     } finally {
       carregant.value = false;
     }
@@ -245,7 +249,7 @@ export function useCalendariReserves() {
       if (meva !== seqLectura) {
         return null;
       }
-      avisRefresc.value = "No s’ha pogut actualitzar el calendari";
+      avisRefresc.value = t("calendari.errorActualitzar");
       if (confirmat) {
         estatLectura.value = "antic";
         return null;
@@ -424,11 +428,11 @@ export function useCalendariReserves() {
     }
     const espai = espaisActius.value.find((item) => item.id === espaiPerCrear.value);
     if (!espai || !diaNova.value || !horaNova.value) {
-      return { ok: false as const, error: "Cal espai, dia i hora." };
+      return { ok: false as const, error: t("calendari.calEspaiDiaHora") };
     }
     const [hour, minute] = horaNova.value.split(":").map((part) => Number(part));
     if (!Number.isInteger(hour) || !Number.isInteger(minute)) {
-      return { ok: false as const, error: "L’hora no és vàlida." };
+      return { ok: false as const, error: t("calendari.horaNoValida") };
     }
     let inici: Temporal.ZonedDateTime;
     try {
@@ -437,7 +441,7 @@ export function useCalendariReserves() {
         plainTime: Temporal.PlainTime.from({ hour, minute }),
       });
     } catch {
-      return { ok: false as const, error: "El dia o l’hora no són vàlids." };
+      return { ok: false as const, error: t("calendari.diaHoraNoValids") };
     }
     return avaluarFranja(inici, espai.windows, duradaMinuts.value);
   });
@@ -447,8 +451,11 @@ export function useCalendariReserves() {
     if (!proposta?.ok) {
       return "";
     }
-    const nom = espaisActius.value.find((espai) => espai.id === espaiPerCrear.value)?.name ?? "Espai";
-    return `Reservar ${nom}, ${intervalMadrid(proposta.franja.starts_at, proposta.franja.ends_at)}?`;
+    const nom = espaisActius.value.find((espai) => espai.id === espaiPerCrear.value)?.name ?? t("reserva.espai");
+    return t("calendari.resumReservar", {
+      espai: nom,
+      interval: intervalMadrid(proposta.franja.starts_at, proposta.franja.ends_at),
+    });
   });
 
   function obrirNovaReserva() {
@@ -473,7 +480,7 @@ export function useCalendariReserves() {
     }
     const proposta = propostaNova.value;
     if (!proposta?.ok) {
-      errorDetall.value = proposta?.error ?? "Revisa la reserva.";
+      errorDetall.value = proposta?.error ?? t("calendari.revisaReserva");
       return;
     }
     franjaNova.value = proposta.franja;

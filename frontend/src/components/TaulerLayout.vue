@@ -6,6 +6,7 @@ import AvisosPendents from "./AvisosPendents.vue";
 import TaulerMenu from "./TaulerMenu.vue";
 import { useMenuMobil } from "../composables/useMenuMobil";
 import { useSincronitzaPush } from "../composables/usePush";
+import { t, tp } from "../i18n";
 import { useAvisosStore } from "../stores/avisos";
 import { useSessioStore } from "../stores/sessio";
 
@@ -14,11 +15,10 @@ const avisos = useAvisosStore();
 const { sincronitzar } = useSincronitzaPush();
 const pendents = computed(() => (sessio.role === "coordinator" ? avisos.noLlegits : 0));
 const etiquetaMenu = computed(() => {
-  const base = "Menú, " + sessio.entityName;
   if (pendents.value === 0) {
-    return base;
+    return t("menu.etiqueta", { entitat: sessio.entityName });
   }
-  return `${base}, ${pendents.value} ${pendents.value === 1 ? "avís nou" : "avisos nous"}`;
+  return tp("menu.etiquetaAmbAvisos", pendents.value, { entitat: sessio.entityName });
 });
 
 onMounted(() => {
@@ -31,7 +31,7 @@ const { obert, alternar, tancar } = useMenuMobil(contingut, boto, panell);
 </script>
 
 <template>
-  <p v-if="!sessio.confirmada" class="px-4 py-6" role="status">S’està verificant la sessió…</p>
+  <p v-if="!sessio.confirmada" class="px-4 py-6" role="status">{{ t("comu.verificantSessio") }}</p>
   <div v-else class="w-full px-4 py-6 lg:flex lg:items-start lg:gap-8">
     <aside v-if="sessio.iniciada" class="mb-6 lg:mb-0 lg:w-60 lg:shrink-0">
       <div class="lg:hidden">
@@ -46,7 +46,7 @@ const { obert, alternar, tancar } = useMenuMobil(contingut, boto, panell);
           @click="alternar"
         >
           <span class="flex min-w-0 flex-col items-start">
-            <span class="text-sm font-semibold">Menú</span>
+            <span class="text-sm font-semibold">{{ t("menu.nom") }}</span>
             <span class="truncate">{{ sessio.entityName }}</span>
           </span>
           <span class="flex shrink-0 items-center gap-2">
@@ -71,7 +71,7 @@ const { obert, alternar, tancar } = useMenuMobil(contingut, boto, panell);
             type="button"
             tabindex="-1"
             data-fons-menu
-            aria-label="Tanca el menú"
+            :aria-label="t('menu.tancaMenu')"
             @click="tancar()"
           />
           <div
@@ -80,12 +80,12 @@ const { obert, alternar, tancar } = useMenuMobil(contingut, boto, panell);
             class="calaix-panell fixed inset-y-0 left-0 z-50 flex h-dvh w-[min(300px,100%)] flex-col bg-base-100 shadow-lg"
             role="dialog"
             aria-modal="true"
-            aria-label="Menú"
+            :aria-label="t('menu.nom')"
           >
             <div class="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-base-content/10 px-4" data-capcalera-menu>
               <p class="min-w-0 truncate font-semibold">{{ sessio.entityName }}</p>
               <button class="btn btn-ghost min-h-11 shrink-0" type="button" data-tanca-menu @click="tancar()">
-                Tanca
+                {{ t("comu.tanca") }}
               </button>
             </div>
             <div class="min-h-0 flex-1 overflow-y-auto" data-cos-menu>

@@ -33,6 +33,7 @@ class EntityRow(Base):
     typology: Mapped[str | None] = mapped_column(String(255), nullable=True)
     palette: Mapped[str] = mapped_column(String(32), nullable=False, default="mar-cel", server_default="mar-cel")
     activated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    locale: Mapped[str] = mapped_column(String(8), nullable=False, default="ca", server_default="ca")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
 
 

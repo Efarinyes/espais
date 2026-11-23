@@ -13,6 +13,7 @@ from app.ports.identity import Clock, IdentityUnitOfWork
 class GetInvitationResult:
     email: str
     entity_name: str
+    locale: str = "ca"
 
 
 class GetInvitation:
@@ -28,4 +29,6 @@ class GetInvitation:
         entity = self._uow.entities.get_by_id(invitation.entity_id)
         if entity is None:
             raise InvitationNotFoundError()
-        return GetInvitationResult(email=invitation.email, entity_name=entity.name)
+        return GetInvitationResult(
+            email=invitation.email, entity_name=entity.name, locale=entity.locale
+        )

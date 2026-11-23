@@ -1,5 +1,6 @@
 import { computed, reactive, ref } from "vue";
 
+import { t } from "../i18n";
 import { ApiError } from "../services/http";
 import { requireIdentityApi, type LliuramentInvitacio } from "../services/identitat";
 import { useSessioStore } from "../stores/sessio";
@@ -18,13 +19,13 @@ export function useConvidaCoordinador() {
 
   const avis = computed(() => {
     if (delivery.value === "sent") {
-      return "Hem enviat l’enllaç per correu. Caduca al cap de 14 dies.";
+      return t("convida.avis.sent");
     }
     if (delivery.value === "unavailable") {
-      return "Encara no enviem correu. Copia l’enllaç i envia’l tu. Caduca al cap de 14 dies.";
+      return t("convida.avis.unavailable");
     }
     if (delivery.value === "failed") {
-      return "No s’ha pogut enviar el correu. La invitació és vàlida: copia l’enllaç i envia’l tu. Caduca al cap de 14 dies.";
+      return t("convida.avis.failed");
     }
     return "";
   });
@@ -37,7 +38,7 @@ export function useConvidaCoordinador() {
   });
 
   function valida(): boolean {
-    errorsCamp.email = camps.email.trim() ? "" : "L’email és obligatori.";
+    errorsCamp.email = camps.email.trim() ? "" : t("convida.errorEmailObligatori");
     return !errorsCamp.email;
   }
 
@@ -56,13 +57,13 @@ export function useConvidaCoordinador() {
       acceptUrl.value = dto.delivery === "sent" ? "" : dto.accept_url;
     } catch (err) {
       if (err instanceof ApiError && err.status === 403) {
-        errorGlobal.value = "Només el responsable pot convidar coordinadors.";
+        errorGlobal.value = t("convida.error403");
       } else if (err instanceof ApiError && err.status === 409) {
-        errorGlobal.value = "Aquest email ja està registrat.";
+        errorGlobal.value = t("convida.error409");
       } else if (err instanceof ApiError) {
         errorGlobal.value = err.message;
       } else {
-        errorGlobal.value = "No s’ha pogut crear la invitació.";
+        errorGlobal.value = t("convida.errorGeneric");
       }
     } finally {
       enviant.value = false;

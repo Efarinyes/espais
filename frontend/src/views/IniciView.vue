@@ -4,6 +4,7 @@ import { useRouter } from "vue-router";
 
 import { decisioAcces } from "../autoritzacio";
 import { refrescarSessio } from "../confirmacioSessio";
+import { t } from "../i18n";
 import { useSessioStore } from "../stores/sessio";
 import LandingPage from "./LandingPage.vue";
 
@@ -33,9 +34,9 @@ watch(() => [sessio.iniciada, sessio.confirmada, sessio.role] as const, anarSiCa
 
 <template>
   <section v-if="sessio.iniciada && !sessio.confirmada" class="mx-auto w-full max-w-md px-4 py-10">
-    <h1 class="titol-pantalla">No s’ha pogut verificar la sessió</h1>
-    <p class="mt-2 text-base-content/80">El tauler no es mostra fins que el servidor confirma l’accés.</p>
-    <button class="btn btn-primary mt-6 min-h-11" type="button" @click="reintentar">Torna-ho a provar</button>
+    <h1 class="titol-pantalla">{{ t("inici.sessioNoVerificada") }}</h1>
+    <p class="mt-2 text-base-content/80">{{ t("inici.sessioNoVerificadaText") }}</p>
+    <button class="btn btn-primary mt-6 min-h-11" type="button" @click="reintentar">{{ t("inici.reintenta") }}</button>
   </section>
   <LandingPage v-else-if="!sessio.iniciada" />
 </template>

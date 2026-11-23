@@ -8,8 +8,18 @@ from dataclasses import dataclass, replace
 from datetime import datetime, timedelta
 
 from app.domain.password_reset import PasswordReset, RecoveryAttempt
-from app.ports.identity import Clock, IdentityUnitOfWork, IdGenerator, InvitationTokenGenerator
-from app.ports.password_reset_mail import NoPasswordResetMailer, PasswordResetMailer, PasswordResetMessage
+from app.ports.identity import (
+    Clock,
+    IdentityUnitOfWork,
+    IdGenerator,
+    InvitationTokenGenerator,
+)
+from app.ports.password_reset_mail import (
+    NoPasswordResetMailer,
+    PasswordResetMailer,
+    PasswordResetMessage,
+)
+from app.usecases.user_locale import locale_of_user
 
 logger = logging.getLogger(__name__)
 
@@ -86,7 +96,11 @@ class RequestPasswordReset:
             self._consume(reset, now)
             return
         try:
-            self._mailer.send(PasswordResetMessage(to_email=email, token=raw))
+            self._mailer.send(
+                PasswordResetMessage(
+                    to_email=email, token=raw, locale=locale_of_user(self._uow, user.id)
+                )
+            )
         except Exception as exc:  # noqa: BLE001
             logger.error("no s’ha pogut enviar el correu de recuperació (%s)", type(exc).__name__)
             self._consume(reset, now)

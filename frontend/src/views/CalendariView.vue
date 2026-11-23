@@ -11,6 +11,7 @@ import CalendariModal from "../components/CalendariModal.vue";
 import LlistaReserves from "../components/LlistaReserves.vue";
 import { etiquetaPeriode, nomAccessibleReserva, rangVisible } from "../calendari";
 import { diaDeQuery, queryCalendari, type VistaCalendari } from "../consultaCalendari";
+import { etiquetaLocale, t } from "../i18n";
 import { useAparencaStore } from "../stores/aparenca";
 import { useSessioStore } from "../stores/sessio";
 import { requireIdentityApi, type CoordinadorDto } from "../services/identitat";
@@ -192,9 +193,13 @@ function mourePeriode(endavant: boolean) {
 const periodeLlista = computed(() => etiquetaPeriode(diaActiu.value, vistaUnDia.value));
 const titolPagina = computed(() => {
   if (esResponsable.value) {
-    return espaiSeleccionat.value ? `Reserves de ${espaiSeleccionat.value.name}` : "Totes les reserves";
+    return espaiSeleccionat.value
+      ? t("calendari.titol.responsableEspai", { espai: espaiSeleccionat.value.name })
+      : t("calendari.titol.responsable");
   }
-  return espaiSeleccionat.value ? `Disponibilitat — ${espaiSeleccionat.value.name}` : "Les meves reserves";
+  return espaiSeleccionat.value
+    ? t("calendari.titol.coordinadorEspai", { espai: espaiSeleccionat.value.name })
+    : t("calendari.titol.coordinador");
 });
 const campsNova = computed(() => ({
   espais: espaisActius.value.map((espai) => ({ id: espai.id, name: espai.name })),
@@ -402,7 +407,7 @@ function muntarCalendari() {
   const { start, end, gridHeight } = graella.value;
   calendarApp.value = createCalendar(
     {
-      locale: "ca-ES",
+      locale: etiquetaLocale.value,
       timezone: "Europe/Madrid",
       firstDayOfWeek: 1,
       isDark: aparenca.mode === "fosc",
@@ -531,7 +536,7 @@ async function carregarCoordinadors() {
       escriureQuery({ coordinador: "" });
     }
   } catch {
-    errorCoordinadors.value = "No s’han pogut carregar els coordinadors.";
+    errorCoordinadors.value = t("calendari.errorCoordinadors");
   }
 }
 
@@ -634,49 +639,49 @@ async function reintentar() {
         type="button"
         @click="obrirNovaReserva"
       >
-        Nova reserva
+        {{ t("calendari.novaReserva") }}
       </button>
     </div>
     <p v-if="esResponsable && espaiSeleccionat" class="mt-2 text-base-content/80">
-      Arrossega una reserva per canviar l’horari, o obre-la per anul·lar.
+      {{ t("calendari.ajuda.responsableEspai") }}
     </p>
     <p v-else-if="esResponsable" class="mt-2 text-base-content/80">
-      Tots els espais i coordinadors. Arrossega una reserva per canviar l’horari, o obre-la per anul·lar.
+      {{ t("calendari.ajuda.responsable") }}
     </p>
     <p v-else-if="potReservar && espaiSeleccionat" class="mt-2 text-base-content/80">
-      Clica una franja lliure per reservar {{ espaiSeleccionat.name }}, o usa Nova reserva. Les ocupades no es poden triar.
+      {{ t("calendari.ajuda.reservar", { espai: espaiSeleccionat.name }) }}
     </p>
     <p v-else-if="espaisActius.length > 0" class="mt-2 text-base-content/80">
-      Les teves reserves de tots els espais. Arrossega-ne una per canviar l’horari.
+      {{ t("calendari.ajuda.meves") }}
     </p>
 
     <div v-if="espaisActius.length > 0" class="mt-4 flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end">
       <label class="block min-w-0 flex-1 font-medium sm:max-w-sm" for="espai-calendari">
-        Espai
+        {{ t("calendari.espai") }}
         <select
           id="espai-calendari"
           class="select mt-2 w-full min-h-11 border border-base-300 bg-base-100"
           :value="espaiId"
           @change="canviarEspai"
         >
-          <option value="">Tots els espais</option>
+          <option value="">{{ t("calendari.totsEspais") }}</option>
           <option v-for="espai in espaisActius" :key="espai.id" :value="espai.id">{{ espai.name }}</option>
         </select>
       </label>
       <label v-if="esResponsable" class="block min-w-0 flex-1 font-medium sm:max-w-sm" for="coordinador-calendari">
-        Coordinador
+        {{ t("calendari.coordinador") }}
         <select
           id="coordinador-calendari"
           class="select mt-2 w-full min-h-11 border border-base-300 bg-base-100"
           :value="coordinadorId"
           @change="canviarCoordinador"
         >
-          <option value="">Tots</option>
+          <option value="">{{ t("calendari.tots") }}</option>
           <option v-for="persona in coordinadors" :key="persona.id" :value="persona.id">{{ persona.name }}</option>
         </select>
       </label>
       <p v-if="errorCoordinadors" class="text-error" role="alert">{{ errorCoordinadors }}</p>
-      <div class="flex gap-2" role="group" aria-label="Vista">
+      <div class="flex gap-2" role="group" :aria-label="t('calendari.vista')">
         <button
           class="btn min-h-11"
           :class="vista === 'graella' ? 'btn-primary' : 'btn-outline'"
@@ -684,7 +689,7 @@ async function reintentar() {
           :aria-pressed="vista === 'graella'"
           @click="canviarVista('graella')"
         >
-          Graella
+          {{ t("calendari.graella") }}
         </button>
         <button
           class="btn min-h-11"
@@ -693,18 +698,18 @@ async function reintentar() {
           :aria-pressed="vista === 'llista'"
           @click="canviarVista('llista')"
         >
-          Llista
+          {{ t("calendari.llista") }}
         </button>
       </div>
     </div>
-    <p v-if="espaiDeRutaInvalid" class="mt-2 text-error" role="alert">Aquest espai no està disponible.</p>
+    <p v-if="espaiDeRutaInvalid" class="mt-2 text-error" role="alert">{{ t("calendari.espaiNoDisponible") }}</p>
 
     <div v-if="avisRefresc" class="alert alert-warning mt-6" role="alert">
       <span>
         {{ avisRefresc }}
-        <template v-if="estatLectura === 'antic'"> Les dades poden estar desactualitzades.</template>
+        <template v-if="estatLectura === 'antic'"> {{ t("calendari.dadesAntigues") }}</template>
       </span>
-      <button class="btn min-h-11" type="button" @click="reintentar">Reintenta</button>
+      <button class="btn min-h-11" type="button" @click="reintentar">{{ t("calendari.reintenta") }}</button>
     </div>
 
     <div v-if="error" class="alert alert-error mt-6" role="alert">
@@ -714,7 +719,7 @@ async function reintentar() {
       <span>{{ okReprogramacio }}</span>
     </div>
 
-    <section v-if="carregant" class="mt-6" role="status">Carregant espais…</section>
+    <section v-if="carregant" class="mt-6" role="status">{{ t("calendari.carregantEspais") }}</section>
 
     <section
       v-else-if="espaisActius.length === 0"
@@ -723,19 +728,19 @@ async function reintentar() {
     >
       <div class="card-body">
         <template v-if="esResponsable">
-          <h2 id="buit-cal-titol" class="card-title">Encara no heu definit cap espai</h2>
-          <p>El nom el trieu vosaltres (Sala 1 o Sala Pau Casals).</p>
-          <RouterLink class="btn btn-primary min-h-11" to="/espais/nou">Defineix el primer espai</RouterLink>
+          <h2 id="buit-cal-titol" class="card-title">{{ t("espais.buit.titolResponsable") }}</h2>
+          <p>{{ t("espais.buit.textResponsable") }}</p>
+          <RouterLink class="btn btn-primary min-h-11" to="/espais/nou">{{ t("espais.buit.definirPrimer") }}</RouterLink>
         </template>
         <template v-else>
-          <h2 id="buit-cal-titol" class="card-title">Encara no hi ha espais</h2>
-          <p>Cal que el responsable n’hagi definit un abans de reservar.</p>
+          <h2 id="buit-cal-titol" class="card-title">{{ t("espais.buit.titolCoordinador") }}</h2>
+          <p>{{ t("calendari.buit.textCoordinador") }}</p>
         </template>
       </div>
     </section>
 
     <template v-else>
-      <ul class="llegenda-calendari mt-4" aria-label="Sales">
+      <ul class="llegenda-calendari mt-4" :aria-label="t('calendari.legenda')">
         <li v-for="espai in espaisDeLlegenda" :key="espai.id">
           <span class="llegenda-calendari__mostra" :style="{ backgroundColor: colorSala(espai.id) }" />
           <span>{{ espai.name }}</span>

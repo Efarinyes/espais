@@ -4,16 +4,14 @@ from __future__ import annotations
 
 from app.adapters.public_origin import origen_public
 from app.adapters.smtp_transport import SmtpConfig, SmtpTransport, smtp_config_from_env
+from app.i18n import translate
 from app.ports.invitation_mail import InvitationMessage, NoInvitationMailer
 
 
 def text_invitacio(message: InvitationMessage, origin: str) -> tuple[str, str]:
     url = f"{origin}/invitar/{message.token}"
-    subject = f"Invitació a {message.entity_name}"
-    body = (
-        f"{message.entity_name} et convida a Espais com a coordinador. "
-        f"Obre aquest enllaç per crear el compte. Caduca al cap de 14 dies.\n{url}"
-    )
+    subject = translate(message.locale, "mail.invitation.subject", entity=message.entity_name)
+    body = translate(message.locale, "mail.invitation.body", entity=message.entity_name, url=url)
     return subject, body
 
 

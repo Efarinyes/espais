@@ -1,6 +1,7 @@
 import { onMounted, ref, watch } from "vue";
 
 import { FUS_HORARI_PER_DEFECTE, periodeDelMes, mesEnCursTimeZone } from "../analisi";
+import { t } from "../i18n";
 import { ApiError } from "../services/http";
 import { requireAnalisiApi, type ResumUsDto } from "../services/analisi";
 import { requireReservesApi, type ReservaDto } from "../services/reserves";
@@ -36,7 +37,7 @@ export function useAnalisi() {
     } catch (err) {
       resum.value = null;
       reserves.value = [];
-      error.value = err instanceof ApiError ? err.message : "No s’han pogut carregar les estadístiques.";
+      error.value = err instanceof ApiError ? err.message : t("analisi.errorCarrega");
     } finally {
       carregant.value = false;
     }

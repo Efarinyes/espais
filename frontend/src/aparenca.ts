@@ -1,12 +1,25 @@
+import { t, type MessageKey } from "./i18n";
+
 export const MODE_STORAGE_KEY = "espais.mode";
 export const LEGACY_STORAGE_KEY = "espais.aparenca";
 export const SESSIO_STORAGE_KEY = "espais.sessio";
 
+function definirPaleta<const I extends string>(id: I, clau: MessageKey, tocs: readonly string[]) {
+  return {
+    id,
+    tocs,
+    /** El nom en l’idioma actual (llegeix l’idioma reactiu: serveix dins de plantilles). */
+    get etiqueta(): string {
+      return t(clau);
+    },
+  };
+}
+
 export const PALETES = [
-  { id: "mar-cel", etiqueta: "Mar i cel", tocs: ["#1B4F86", "#2478A8", "#5B767E"] },
-  { id: "camps", etiqueta: "Camps i cereals", tocs: ["#D4AE3A", "#8E5A38", "#E6D3A4"] },
-  { id: "citrics", etiqueta: "Cítrics i sol", tocs: ["#C25116", "#9AD040", "#F0D030"] },
-  { id: "vinyes", etiqueta: "Vinyes vora al mar", tocs: ["#2F6B58", "#2F7480", "#C9BBA6"] },
+  definirPaleta("mar-cel", "paleta.mar-cel", ["#1B4F86", "#2478A8", "#5B767E"]),
+  definirPaleta("camps", "paleta.camps", ["#D4AE3A", "#8E5A38", "#E6D3A4"]),
+  definirPaleta("citrics", "paleta.citrics", ["#C25116", "#9AD040", "#F0D030"]),
+  definirPaleta("vinyes", "paleta.vinyes", ["#2F6B58", "#2F7480", "#C9BBA6"]),
 ] as const;
 
 export type PaletaId = (typeof PALETES)[number]["id"];

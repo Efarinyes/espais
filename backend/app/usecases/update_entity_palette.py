@@ -32,7 +32,7 @@ class UpdateEntityPalette:
 
         palette = command.palette.strip()
         if palette not in ENTITY_PALETTES:
-            raise InvalidPaletteError("aquesta paleta no és vàlida")
+            raise InvalidPaletteError("aquesta paleta no és vàlida", code="palette.invalid")
 
         entity = self._uow.entities.get_by_id(command.entity_id)
         if entity is None:

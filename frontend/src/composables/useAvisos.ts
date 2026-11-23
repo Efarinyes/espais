@@ -2,6 +2,7 @@ import { storeToRefs } from "pinia";
 import { onMounted, onUnmounted, ref, watch } from "vue";
 import { useRoute } from "vue-router";
 
+import { t } from "../i18n";
 import { ApiError } from "../services/http";
 import { requireAvisosApi } from "../services/avisos";
 import { useAvisosStore } from "../stores/avisos";
@@ -29,7 +30,7 @@ export function useAvisos() {
       store.definir(await api.llistar(sessio.token));
     } catch (err) {
       store.buidar();
-      error.value = err instanceof ApiError ? err.message : "No s’han pogut carregar els avisos.";
+      error.value = err instanceof ApiError ? err.message : t("avisos.errorCarrega");
     } finally {
       carregant.value = false;
     }
@@ -63,7 +64,7 @@ export function useAvisos() {
         seleccionat.value = null;
       }
     } catch (err) {
-      error.value = err instanceof ApiError ? err.message : "No s’ha pogut arxivar l’avís.";
+      error.value = err instanceof ApiError ? err.message : t("avisos.errorArxivar");
     } finally {
       arxivant.value = null;
     }

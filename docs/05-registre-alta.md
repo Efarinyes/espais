@@ -28,6 +28,10 @@ Formulari unique
 
 `RegisterEntity` crea en una transacció: entitat, usuari, membership `responsible`. El compte i l’entitat queden provisionals (`email_verified_at` i `activated_at` buits) fins que el responsable obre l’enllaç. Si falla un pas de l’alta, no queda entitat òrfena. La verificació és un cas d’ús a part i no obre sessió (ADR [0024](adr/0024-verificacio-correu-responsable.md)).
 
+## Idioma de l’entitat
+
+L’alta demana l’idioma de l’entitat (`ca`, `es`, `en`; per defecte l’idioma de la pantalla) i es desa a `entities.locale` (ADR [0028](adr/0028-internacionalitzacio-idioma-per-entitat.md)). La pantalla d’alta canvia d’idioma en triar-lo. Una invitació s’obre en l’idioma de l’entitat que convida. El responsable el pot canviar després a **Tria l’idioma**; els coordinadors no.
+
 ## Validacions
 
 - Email únic a la plataforma (v1: un compte = una persona).

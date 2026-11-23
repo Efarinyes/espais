@@ -4,7 +4,7 @@ from datetime import datetime
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, Request
 from fastapi.security import HTTPAuthorizationCredentials
 from pydantic import BaseModel, Field
 
@@ -18,6 +18,7 @@ from app.api.deps import (
     get_token_issuer,
     require_session,
 )
+from app.api.problems import problem
 from app.domain.errors import (
     EmailNotVerifiedError,
     InvalidCredentialsError,
@@ -35,22 +36,8 @@ from app.usecases.resolve_session import SessionView
 
 router = APIRouter()
 
-DETALL_SENSE_VERIFICAR = "Verifica el correu abans d’iniciar sessió."
-DETALL_CONNEXIO = "La connexió de verificació no és vàlida. Torna a iniciar el procés."
-DETALL_CODI = "El codi no és correcte."
-DETALL_LIMIT = {
-    "cooldown": "Ja hem enviat un codi a aquesta finestra. Espera uns segons per demanar-ne un altre.",
-    "channel": "Massa codis en aquesta finestra. Torna-ho a provar més tard.",
-    "ip": "Massa codis demanats. Torna-ho a provar més tard.",
-}
-DETALL_TANCAT = {
-    "expired": "El codi ha caducat. Torna a iniciar el procés.",
-    "reused": "Aquest codi ja s’ha fet servir. Torna a iniciar el procés.",
-    "locked": "Has exhaurit els intents. Torna a iniciar el procés.",
-    "superseded": "Aquest codi ja no és vàlid. Torna a iniciar el procés.",
-    "disconnected": "S’ha tallat la connexió. Torna a iniciar el procés.",
-    "channel": "La verificació no correspon a aquesta connexió. Torna a iniciar el procés.",
-}
+_LIMITS = {"cooldown", "channel", "ip"}
+_TANCATS = {"expired", "reused", "locked", "superseded", "disconnected", "channel"}
 
 
 class LoginRequest(BaseModel):
@@ -78,6 +65,7 @@ class SessionResponse(BaseModel):
     user_name: str
     typology: str | None
     palette: str
+    locale: str = "ca"
     token: str | None = None
 
 
@@ -90,6 +78,7 @@ def session_response(view: SessionView, token: str | None = None) -> SessionResp
         user_name=view.user_name,
         typology=view.typology,
         palette=view.palette,
+        locale=view.locale,
         token=token,
     )
 
@@ -111,18 +100,19 @@ async def login(
             )
         )
     except InvalidCredentialsError:
-        raise HTTPException(status_code=401, detail="email o contrasenya incorrectes") from None
+        raise problem(401, "login.bad_credentials") from None
     except EmailNotVerifiedError:
-        raise HTTPException(status_code=403, detail=DETALL_SENSE_VERIFICAR) from None
+        raise problem(403, "login.email_not_verified") from None
     except LoginRateLimitedError as exc:
-        raise HTTPException(status_code=429, detail=DETALL_LIMIT[exc.scope]) from None
+        scope = exc.scope if exc.scope in _LIMITS else "ip"
+        raise problem(429, f"login.limit.{scope}") from None
     except LoginConnectionError:
-        raise HTTPException(status_code=400, detail=DETALL_CONNEXIO) from None
+        raise problem(400, "login.connection") from None
     try:
         await request.app.state.login_hub.emit(channel)
     except LoginConnectionError:
         identity.begin_login.abandon(started.challenge_id, channel)
-        raise HTTPException(status_code=400, detail=DETALL_CONNEXIO) from None
+        raise problem(400, "login.connection") from None
     return LoginChallengeResponse(challenge_id=started.challenge_id, expires_at=started.expires_at)
 
 
@@ -140,14 +130,12 @@ def verify_login(
             )
         )
     except InvalidLoginCodeError:
-        raise HTTPException(status_code=400, detail=DETALL_CODI) from None
+        raise problem(400, "login.code_wrong") from None
     except LoginChallengeClosedError as exc:
-        raise HTTPException(
-            status_code=410,
-            detail=DETALL_TANCAT.get(exc.reason, DETALL_TANCAT["reused"]),
-        ) from None
+        reason = exc.reason if exc.reason in _TANCATS else "reused"
+        raise problem(410, f"login.closed.{reason}") from None
     except (SessionNotFoundError, EmailNotVerifiedError):
-        raise HTTPException(status_code=401, detail="sessió invàlida") from None
+        raise problem(401, "session.invalid") from None
     return session_response(view, token=identity.tokens.issue(view.user_id, view.session_version))
 
 
@@ -165,11 +153,11 @@ def close_session(
     _view: Annotated[SessionView, Depends(require_session)],
 ) -> None:
     if creds is None or creds.scheme.lower() != "bearer":
-        raise HTTPException(status_code=401, detail="cal iniciar sessió")
+        raise problem(401, "session.login_required")
     uow = SqlAlchemyRevocationUnitOfWork(get_session_factory(request))
     try:
         CloseSession(uow, get_token_issuer(request)).execute(creds.credentials)
     except SessionNotFoundError:
-        raise HTTPException(status_code=401, detail="sessió invàlida") from None
+        raise problem(401, "session.invalid") from None
     finally:
         uow.close()

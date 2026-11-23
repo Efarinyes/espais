@@ -82,6 +82,10 @@ node tools/e2e-cookies.mjs
 docker compose -p espais-e2e down
 ```
 
+## Idioma
+
+Proves de paritat: `backend/tests/test_i18n_catalog.py` i `frontend/src/i18n/i18n.spec.ts` (mateixes claus i `{paràmetres}` als tres idiomes, cap text buit, plurals). Backend: `test_locale_entity.py`, `test_locale_http_errors.py`, `test_locale_mail.py`. Frontend: `IdiomaEntitatView.spec.ts`, `stores/sessio.spec.ts`, `router/index.spec.ts` (`?idioma=`), `http.spec.ts` (capçalera). Tota prova nova assumeix català per defecte.
+
 ## TDD
 
 A cada fase de negoci: primer el test del cas d’ús, després implementació, després API i UI.

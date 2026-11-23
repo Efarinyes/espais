@@ -8,6 +8,7 @@ from enum import StrEnum
 from uuid import UUID
 
 from app.domain.errors import InvalidRegistrationError
+from app.domain.locale import DEFAULT_LOCALE
 
 DEFAULT_ENTITY_PALETTE = "mar-cel"
 ENTITY_PALETTES = frozenset({"mar-cel", "camps", "citrics", "vinyes"})
@@ -18,9 +19,13 @@ MAX_PASSWORD_BYTES = 72
 
 def require_valid_password(raw: str) -> None:
     if len(raw) < MIN_PASSWORD_LENGTH:
-        raise InvalidRegistrationError("la contrasenya és massa curta")
+        raise InvalidRegistrationError(
+            "la contrasenya és massa curta", code="registration.password_short"
+        )
     if len(raw.encode("utf-8")) > MAX_PASSWORD_BYTES:
-        raise InvalidRegistrationError("la contrasenya és massa llarga")
+        raise InvalidRegistrationError(
+            "la contrasenya és massa llarga", code="registration.password_long"
+        )
 
 
 class MembershipRole(StrEnum):
@@ -36,6 +41,7 @@ class Entity:
     created_at: datetime
     palette: str = DEFAULT_ENTITY_PALETTE
     activated_at: datetime | None = None
+    locale: str = DEFAULT_LOCALE
 
 
 @dataclass(frozen=True)

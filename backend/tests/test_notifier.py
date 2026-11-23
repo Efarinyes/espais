@@ -35,7 +35,10 @@ def test_correu_de_reprogramacio_no_diu_anulada() -> None:
     assert subject.startswith("Reserva reprogramada")
     assert "canviat l’horari" in body
     assert "anul·lat" not in body
-    assert "10:00:00" in body
+    # El correu dona dates llegibles en hora de Madrid, no la marca ISO en UTC.
+    assert "10:00–11:00" in body
+    assert "12:00–13:00" in body
+    assert "T10:00:00" not in body
 
 
 def test_correu_danulacio() -> None:

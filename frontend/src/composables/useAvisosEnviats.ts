@@ -1,5 +1,6 @@
 import { computed, ref } from "vue";
 
+import { t } from "../i18n";
 import { requireAvisosEnviatsApi, type AvisEnviatDto } from "../services/avisosEnviats";
 import { ApiError } from "../services/http";
 import { useSessioStore } from "../stores/sessio";
@@ -24,7 +25,7 @@ export function useAvisosEnviats() {
       avisos.value = await api.llistar(sessio.token);
     } catch (err) {
       avisos.value = [];
-      error.value = err instanceof ApiError ? err.message : "No s’han pogut carregar els avisos enviats.";
+      error.value = err instanceof ApiError ? err.message : t("enviats.errorCarrega");
     } finally {
       carregant.value = false;
     }

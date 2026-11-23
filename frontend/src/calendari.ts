@@ -1,5 +1,6 @@
 import type { RolSessio } from "./services/identitat";
 import type { ReservaDto } from "./services/reserves";
+import { etiquetaLocale, t } from "./i18n";
 import { horaMadrid } from "./utils/formatData";
 import "temporal-polyfill/global";
 
@@ -13,7 +14,9 @@ export type FranjaReserva = {
  * participaran. És una dada de planificació, no una assistència real. Els noms tècnics
  * (`attendance_count`, `parseCompteAssistencia`, `/assistencia`) són històrics i no es canvien.
  */
-export const ERROR_PERSONES_PREVISTES = "Les persones previstes han de ser un enter ≥ 0.";
+export function errorPersonesPrevistes(): string {
+  return t("personesPrevistes.errorEnter");
+}
 
 /** Avís suau, mai bloquejant: la previsió no canvia cap regla de reserva. */
 export function avisPrevisioAforament(
@@ -25,10 +28,10 @@ export function avisPrevisioAforament(
     return "";
   }
   if (previsio > aforament) {
-    return "Les persones previstes superen l’aforament de l’espai. Pots continuar igualment.";
+    return t("personesPrevistes.superaAforament");
   }
   if (minim != null && previsio < minim) {
-    return "Les persones previstes no arriben a l’aforament mínim de l’espai. Pots continuar igualment.";
+    return t("personesPrevistes.minimAforament");
   }
   return "";
 }
@@ -82,7 +85,7 @@ export type FilaReserva = {
 };
 
 export function filaReserva(item: ReservaDto, rol: RolSessio): FilaReserva {
-  const data = new Intl.DateTimeFormat("ca-ES", {
+  const data = new Intl.DateTimeFormat(etiquetaLocale.value, {
     timeZone: "Europe/Madrid",
     weekday: "long",
     day: "numeric",
@@ -91,22 +94,22 @@ export function filaReserva(item: ReservaDto, rol: RolSessio): FilaReserva {
   let propietat: string;
   let paper: PaperReserva;
   if (item.status === "cancelled") {
-    propietat = "Anul·lada";
+    propietat = t("reserva.anullada");
     paper = "altra";
   } else if (rol === "responsible") {
-    propietat = item.coordinator_name?.trim() || "Reserva";
+    propietat = item.coordinator_name?.trim() || t("reserva.reserva");
     paper = "altra";
   } else if (item.mine) {
-    propietat = "Teva";
+    propietat = t("reserva.teva");
     paper = "teva";
   } else {
-    propietat = "Ocupat";
+    propietat = t("reserva.ocupat");
     paper = "ocupada";
   }
   return {
     id: item.id,
     data,
-    espai: item.space_name?.trim() || "Espai",
+    espai: item.space_name?.trim() || t("reserva.espai"),
     interval: `${horaMadrid(item.starts_at)}–${horaMadrid(item.ends_at)}`,
     propietat,
     paper,
@@ -160,14 +163,14 @@ export function rangVisible(
 }
 
 export function etiquetaPeriode(dia: Temporal.PlainDate, unDia: boolean): string {
-  const format = new Intl.DateTimeFormat("ca-ES", {
+  const format = new Intl.DateTimeFormat(etiquetaLocale.value, {
     timeZone: ZONA_CALENDARI,
     day: "numeric",
     month: "long",
     year: "numeric",
   });
   if (unDia) {
-    return new Intl.DateTimeFormat("ca-ES", {
+    return new Intl.DateTimeFormat(etiquetaLocale.value, {
       timeZone: ZONA_CALENDARI,
       weekday: "long",
       day: "numeric",
@@ -183,15 +186,15 @@ export function etiquetaPeriode(dia: Temporal.PlainDate, unDia: boolean): string
 
 export function titolReserva(item: ReservaDto, role: RolSessio, salaSeleccionada = false): string {
   if (!item.mine && role !== "responsible") {
-    return "Ocupat";
+    return t("reserva.ocupat");
   }
   if (role === "responsible") {
-    return item.coordinator_name?.trim() || "Reserva";
+    return item.coordinator_name?.trim() || t("reserva.reserva");
   }
   if (salaSeleccionada) {
-    return "Teva";
+    return t("reserva.teva");
   }
-  return item.space_name?.trim() || "Tu";
+  return item.space_name?.trim() || t("reserva.tu");
 }
 
 export function classesReserva(item: ReservaDto, role: RolSessio): string[] {
@@ -202,7 +205,7 @@ export function classesReserva(item: ReservaDto, role: RolSessio): string[] {
 }
 
 export function nomAccessibleReserva(item: ReservaDto, role: RolSessio, salaSeleccionada = false): string {
-  const quan = new Intl.DateTimeFormat("ca-ES", {
+  const quan = new Intl.DateTimeFormat(etiquetaLocale.value, {
     timeZone: "Europe/Madrid",
     weekday: "long",
     day: "numeric",
@@ -211,25 +214,25 @@ export function nomAccessibleReserva(item: ReservaDto, role: RolSessio, salaSele
     minute: "2-digit",
     hour12: false,
   }).format(new Date(item.starts_at));
-  const fi = new Intl.DateTimeFormat("ca-ES", {
+  const fi = new Intl.DateTimeFormat(etiquetaLocale.value, {
     timeZone: "Europe/Madrid",
     hour: "2-digit",
     minute: "2-digit",
     hour12: false,
   }).format(new Date(item.ends_at));
-  const interval = `${quan} a ${fi}`;
-  const espai = item.space_name?.trim() || "Espai";
+  const interval = t("reserva.interval", { quan, fi });
+  const espai = item.space_name?.trim() || t("reserva.espai");
   if (!item.mine && role !== "responsible") {
-    return `Ocupat, ${espai}, ${interval}`;
+    return t("reserva.nomOcupat", { espai, interval });
   }
   if (role === "responsible") {
-    const qui = item.coordinator_name?.trim() || "Reserva";
-    return `${espai}, ${qui}, ${interval}`;
+    const qui = item.coordinator_name?.trim() || t("reserva.reserva");
+    return t("reserva.nomResponsable", { espai, qui, interval });
   }
   if (salaSeleccionada) {
-    return `Teva, ${espai}, ${interval}`;
+    return t("reserva.nomTeva", { espai, interval });
   }
-  return `${espai}, ${interval}`;
+  return t("reserva.nomSimple", { espai, interval });
 }
 
 export const DURADES_RESERVA_MINUTS = [30, 60, 90, 120, 180] as const;
@@ -237,14 +240,14 @@ export const DURADA_PER_DEFECTE_MINUTS = 60;
 
 export function etiquetaDurada(minuts: number): string {
   if (minuts < 60) {
-    return `${minuts} min`;
+    return t("durada.min", { n: minuts });
   }
   const hores = Math.floor(minuts / 60);
   const resta = minuts % 60;
   if (resta === 0) {
-    return hores === 1 ? "1 h" : `${hores} h`;
+    return t("durada.h", { n: hores });
   }
-  return `${hores} h ${resta} min`;
+  return t("durada.hmin", { h: hores, m: resta });
 }
 
 export function arrodoneixInici(dateTime: Temporal.ZonedDateTime): Temporal.ZonedDateTime {

@@ -53,7 +53,9 @@ class CancelOwnReservation:
             propi=reservation.coordinator_id == command.actor_user_id,
         )
         if reservation.status == ReservationStatus.CANCELLED:
-            raise InvalidCancellationError("aquesta reserva ja està anul·lada")
+            raise InvalidCancellationError(
+                "aquesta reserva ja està anul·lada", code="reservation.already_cancelled"
+            )
         exigir_reserva_no_gestionada(
             command.actor_role, gestionada=reservation.managed_by_responsible
         )

@@ -13,6 +13,7 @@ export const POLITICA_RUTES = {
   analisi: "responsable",
   "convidar-coordinador": "responsable",
   "colors-entitat": "responsable",
+  "idioma-entitat": "responsable",
   avisos: "coordinador",
   "avisos-enviats": "responsable",
 } as const;

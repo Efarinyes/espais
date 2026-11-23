@@ -9,5 +9,7 @@ from app.domain.errors import InvalidAttendanceError
 class CountAttendance:
     def apply(self, count: int) -> AttendanceValue:
         if isinstance(count, bool) or not isinstance(count, int) or count < 0:
-            raise InvalidAttendanceError("l’assistència ha de ser un enter ≥ 0")
+            raise InvalidAttendanceError(
+                "les persones previstes han de ser un enter ≥ 0", code="attendance.invalid"
+            )
         return AttendanceValue(strategy=COUNT_STRATEGY, count=count)

@@ -58,6 +58,7 @@ Punt de mapa. Llegeix [`SESSION.md`](../SESSION.md) abans de qualsevol capítol.
 - [adr/0025-verificacio-login-socket.md](adr/0025-verificacio-login-socket.md)
 - [adr/0026-avisos-web-push-i-reserva-sota-control.md](adr/0026-avisos-web-push-i-reserva-sota-control.md)
 - [adr/0027-persones-previstes-no-assistencia-real.md](adr/0027-persones-previstes-no-assistencia-real.md)
+- [adr/0028-internacionalitzacio-idioma-per-entitat.md](adr/0028-internacionalitzacio-idioma-per-entitat.md)
 
 ## Skills i rules
 

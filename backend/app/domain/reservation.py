@@ -48,7 +48,9 @@ def intervals_overlap(start_a: datetime, end_a: datetime, start_b: datetime, end
 
 def validate_interval_order(starts_at: datetime, ends_at: datetime) -> None:
     if starts_at >= ends_at:
-        raise InvalidReservationError("l’hora d’inici ha de ser anterior a la de fi")
+        raise InvalidReservationError(
+            "l’hora d’inici ha de ser anterior a la de fi", code="reservation.time_order"
+        )
 
 
 def validate_reservable_interval(
@@ -60,9 +62,11 @@ def validate_reservable_interval(
 ) -> None:
     validate_interval_order(starts_at, ends_at)
     if not active:
-        raise InvalidReservationError("aquest espai no està actiu")
+        raise InvalidReservationError("aquest espai no està actiu", code="reservation.space_inactive")
     if not interval_fits_windows(starts_at, ends_at, windows):
-        raise InvalidReservationError("l’interval queda fora de l’horari de l’espai")
+        raise InvalidReservationError(
+            "l’interval queda fora de l’horari de l’espai", code="reservation.outside_hours"
+        )
 
 
 def interval_fits_windows(

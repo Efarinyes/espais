@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { useAparencaStore } from "../stores/aparenca";
+import { t } from "../i18n";
 
 const aparenca = useAparencaStore();
 </script>
 
 <template>
-  <div class="join" role="group" aria-label="Mode de pantalla">
+  <div class="join" role="group" :aria-label="t('comu.mode.aria')">
     <button
       id="mode-clar"
       class="btn btn-ghost join-item min-h-11"
@@ -14,7 +15,7 @@ const aparenca = useAparencaStore();
       :aria-pressed="aparenca.mode === 'clar'"
       @click="aparenca.setMode('clar')"
     >
-      Clar
+      {{ t("comu.mode.clar") }}
     </button>
     <button
       id="mode-fosc"
@@ -24,7 +25,7 @@ const aparenca = useAparencaStore();
       :aria-pressed="aparenca.mode === 'fosc'"
       @click="aparenca.setMode('fosc')"
     >
-      Fosc
+      {{ t("comu.mode.fosc") }}
     </button>
   </div>
 </template>

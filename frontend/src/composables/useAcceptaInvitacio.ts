@@ -1,6 +1,7 @@
 import { onMounted, reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 
+import { setIdioma, t } from "../i18n";
 import { ApiError } from "../services/http";
 import { requireIdentityApi, type InvitacioPreviewDto } from "../services/identitat";
 import { useSessioStore } from "../stores/sessio";
@@ -29,16 +30,20 @@ export function useAcceptaInvitacio() {
     errorCarrega.value = "";
     try {
       preview.value = await api.obtenirInvitacio(tokenRuta());
+      // L’invitació ja diu en quin idioma treballa l’entitat.
+      if (preview.value.locale) {
+        setIdioma(preview.value.locale);
+      }
     } catch (err) {
       preview.value = null;
       if (err instanceof ApiError && err.status === 410) {
-        errorCarrega.value = "Aquesta invitació ha caducat o ja s’ha acceptat.";
+        errorCarrega.value = t("invitacio.caducada");
       } else if (err instanceof ApiError && err.status === 404) {
-        errorCarrega.value = "Aquesta invitació no existeix.";
+        errorCarrega.value = t("invitacio.noExisteix");
       } else if (err instanceof ApiError) {
         errorCarrega.value = err.message;
       } else {
-        errorCarrega.value = "No s’ha pogut carregar la invitació.";
+        errorCarrega.value = t("invitacio.errorCarrega");
       }
     } finally {
       carregant.value = false;
@@ -46,9 +51,9 @@ export function useAcceptaInvitacio() {
   }
 
   function valida(): boolean {
-    errorsCamp.name = camps.name.trim() ? "" : "El nom és obligatori.";
+    errorsCamp.name = camps.name.trim() ? "" : t("camp.nomObligatori");
     errorsCamp.password =
-      camps.password.length >= 8 ? "" : "La contrasenya ha de tenir com a mínim 8 caràcters.";
+      camps.password.length >= 8 ? "" : t("camp.contrasenyaCurta");
     return !errorsCamp.name && !errorsCamp.password;
   }
 
@@ -64,11 +69,11 @@ export function useAcceptaInvitacio() {
       await router.push({ name: "inici" });
     } catch (err) {
       if (err instanceof ApiError && err.status === 409) {
-        errorGlobal.value = "Aquest email ja està registrat. Inicia sessió.";
+        errorGlobal.value = t("invitacio.emailJaRegistrat");
       } else if (err instanceof ApiError) {
         errorGlobal.value = err.message;
       } else {
-        errorGlobal.value = "No s’ha pogut acceptar la invitació.";
+        errorGlobal.value = t("invitacio.errorAcceptar");
       }
     } finally {
       enviant.value = false;

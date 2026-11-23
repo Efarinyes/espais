@@ -19,6 +19,7 @@ from app.domain.errors import (
     SpaceNotFoundError,
 )
 from app.domain.identity import MembershipRole
+from app.domain.locale import DEFAULT_LOCALE
 from app.domain.notification import (
     Notification,
     NotificationPayload,
@@ -51,6 +52,7 @@ class RescheduleReservationCommand:
     starts_at: datetime
     ends_at: datetime
     reason: str | None = None
+    entity_locale: str = DEFAULT_LOCALE
 
 
 @dataclass(frozen=True)
@@ -94,7 +96,10 @@ class RescheduleReservation:
         if reservation is None:
             raise ReservationNotFoundError()
         if reservation.status == ReservationStatus.CANCELLED:
-            raise InvalidReservationError("no es pot reprogramar una reserva anul·lada")
+            raise InvalidReservationError(
+                "no es pot reprogramar una reserva anul·lada",
+                code="reservation.cancelled_no_reschedule",
+            )
 
         exigir_recurs_propi(
             command.actor_role,
@@ -167,6 +172,7 @@ class RescheduleReservation:
                     new_starts_at=starts_at.isoformat(),
                     new_ends_at=ends_at.isoformat(),
                     changes=changes,
+                    locale=command.entity_locale,
                 ),
                 created_at=self._clock.now(),
             )

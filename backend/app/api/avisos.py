@@ -4,10 +4,11 @@ from datetime import datetime
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends
 from pydantic import BaseModel
 
 from app.api.deps import NotificationsHttp, get_notifications_http, require_session
+from app.api.problems import problem
 from app.domain.errors import (
     ForbiddenError,
     NotificationNotFoundError,
@@ -130,7 +131,7 @@ def list_avisos_enviats(
             ListSentNotificationsQuery(entity_id=view.entity_id, actor_role=view.role)
         )
     except ForbiddenError as exc:
-        raise HTTPException(status_code=403, detail=str(exc)) from None
+        raise problem(403, exc) from None
     return [_sent_to_response(item) for item in items]
 
 
@@ -148,7 +149,7 @@ def list_avisos(
             )
         )
     except ForbiddenError as exc:
-        raise HTTPException(status_code=403, detail=str(exc)) from None
+        raise problem(403, exc) from None
     return [_to_response(item) for item in items]
 
 
@@ -168,9 +169,9 @@ def mark_avis_llegit(
             )
         )
     except ForbiddenError as exc:
-        raise HTTPException(status_code=403, detail=str(exc)) from None
+        raise problem(403, exc) from None
     except NotificationNotFoundError:
-        raise HTTPException(status_code=404, detail="aquest avís no existeix") from None
+        raise problem(404, "notice.not_found") from None
     return _from_notification(result.notification)
 
 
@@ -190,8 +191,8 @@ def archive_avis(
             )
         )
     except ForbiddenError as exc:
-        raise HTTPException(status_code=403, detail=str(exc)) from None
+        raise problem(403, exc) from None
     except NotificationNotFoundError:
-        raise HTTPException(status_code=404, detail="aquest avís no existeix") from None
+        raise problem(404, "notice.not_found") from None
     except NotificationNotReadError:
-        raise HTTPException(status_code=409, detail="només es poden arxivar avisos ja llegits") from None
+        raise problem(409, "notice.not_read") from None

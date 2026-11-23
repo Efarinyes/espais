@@ -14,7 +14,7 @@ self.addEventListener("push", (event) => {
     tag: typeof dades.tag === "string" ? dades.tag : undefined,
     icon: "/icon-192.png",
     badge: "/icon-192.png",
-    lang: "ca",
+    lang: typeof dades.lang === "string" && dades.lang ? dades.lang : "ca",
     data: { url: typeof dades.url === "string" && dades.url.startsWith("/") ? dades.url : "/avisos" },
   };
   event.waitUntil(

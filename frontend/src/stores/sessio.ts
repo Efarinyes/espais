@@ -3,6 +3,7 @@ import { computed, ref } from "vue";
 
 import { PALETA_PER_DEFECTE, paletaDe, type PaletaId } from "../aparenca";
 import { esRolConegut } from "../autoritzacio";
+import { idiomaOPerDefecte, setIdioma, type Idioma } from "../i18n";
 import type { SessioDto } from "../services/identitat";
 
 const STORAGE_KEY = "espais.sessio";
@@ -15,6 +16,7 @@ type SessioDesada = {
   role: string;
   typology: string | null;
   palette: PaletaId;
+  locale?: Idioma;
 };
 
 function llegirDesada(): SessioDesada | null {
@@ -39,7 +41,11 @@ export const useSessioStore = defineStore("sessio", () => {
   const role = ref(desada?.role ?? "");
   const typology = ref<string | null>(desada?.typology ?? null);
   const palette = ref<PaletaId>(desada?.palette ?? PALETA_PER_DEFECTE);
+  const locale = ref<Idioma>(idiomaOPerDefecte(desada?.locale));
   const confirmada = ref(desada?.token ? false : true);
+  if (desada?.token) {
+    setIdioma(locale.value);
+  }
 
   const iniciada = computed(() => token.value.length > 0 && entityId.value.length > 0);
 
@@ -56,6 +62,7 @@ export const useSessioStore = defineStore("sessio", () => {
       role: role.value,
       typology: typology.value,
       palette: palette.value,
+      locale: locale.value,
     };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
   }
@@ -71,6 +78,7 @@ export const useSessioStore = defineStore("sessio", () => {
     role.value = view.role;
     typology.value = view.typology;
     palette.value = paletaDe(view.palette);
+    setLocale(view.locale, false);
     confirmada.value = true;
     persistir();
   }
@@ -82,6 +90,15 @@ export const useSessioStore = defineStore("sessio", () => {
     }
     token.value = dto.token;
     aplicarVista(dto);
+  }
+
+  /** L’idioma de l’entitat: és el de tota la pantalla mentre la sessió és iniciada. */
+  function setLocale(valor: string | undefined, desar = true) {
+    locale.value = idiomaOPerDefecte(valor);
+    setIdioma(locale.value);
+    if (desar) {
+      persistir();
+    }
   }
 
   function setPalette(valor: string) {
@@ -109,11 +126,13 @@ export const useSessioStore = defineStore("sessio", () => {
     role,
     typology,
     palette,
+    locale,
     confirmada,
     iniciada,
     iniciar,
     aplicarVista,
     setPalette,
+    setLocale,
     sortir,
   };
 });

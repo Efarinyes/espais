@@ -1,5 +1,7 @@
 import "temporal-polyfill/global";
 
+import { etiquetaLocale, idioma } from "./i18n";
+
 export const FUS_HORARI_PER_DEFECTE = "Europe/Madrid";
 
 export function mesEnCursTimeZone(
@@ -31,11 +33,11 @@ export function periodeDelMes(
 }
 
 export function percentatgeOcupacio(ratio: number): string {
-  return `${(ratio * 100).toLocaleString("ca-ES", { maximumFractionDigits: 1, minimumFractionDigits: 0 })} %`;
+  return `${(ratio * 100).toLocaleString(etiquetaLocale.value, { maximumFractionDigits: 1, minimumFractionDigits: 0 })} %`;
 }
 
 export function horesEtiqueta(hores: number): string {
-  return `${hores.toLocaleString("ca-ES", { maximumFractionDigits: 1, minimumFractionDigits: 0 })} h`;
+  return `${hores.toLocaleString(etiquetaLocale.value, { maximumFractionDigits: 1, minimumFractionDigits: 0 })} h`;
 }
 
 type ResumEspai = {
@@ -47,7 +49,7 @@ type ResumEspai = {
 };
 
 function perNom(a: { space_name: string }, b: { space_name: string }): number {
-  return a.space_name.localeCompare(b.space_name, "ca");
+  return a.space_name.localeCompare(b.space_name, idioma.value);
 }
 
 /** Hores disponibles que no s’han reservat. No pot ser negativa si hi ha més reserves que horari. */

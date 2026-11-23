@@ -5,6 +5,7 @@ import { RouterView } from "vue-router";
 import { flushPromises, mount } from "@vue/test-utils";
 
 import { router } from "./index";
+import { idioma, setIdioma } from "../i18n";
 import { disparadorCalendariKey } from "../calendariLive";
 import { configuraConfirmacioSessio } from "../confirmacioSessio";
 import { ApiError } from "../services/http";
@@ -54,6 +55,20 @@ describe("guardes del router", () => {
 
   afterEach(() => {
     configuraConfirmacioSessio(null);
+  });
+
+  it("sense sessió, ?idioma= d’un enllaç canvia l’idioma de la pantalla pública", async () => {
+    await router.push("/iniciar-sessio?idioma=es");
+    expect(idioma.value).toBe("es");
+    await router.push("/iniciar-sessio?idioma=fr");
+    expect(idioma.value).toBe("es");
+    setIdioma("ca", { recordar: false });
+  });
+
+  it("amb sessió iniciada, ?idioma= no canvia l’idioma de l’entitat", async () => {
+    useSessioStore().iniciar({ ...responsable, locale: "ca" });
+    await router.push("/espais?idioma=en");
+    expect(idioma.value).toBe("ca");
   });
 
   it("sense sessió, una ruta del tauler porta a iniciar sessió", async () => {

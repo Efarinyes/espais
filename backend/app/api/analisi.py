@@ -4,10 +4,11 @@ from datetime import datetime
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel
 
 from app.api.deps import AnalysisHttp, get_analysis_http, require_session
+from app.api.problems import problem
 from app.domain.errors import ForbiddenError
 from app.usecases.get_usage_summary import (
     GetUsageSummaryQuery,
@@ -100,5 +101,5 @@ def get_usage_summary(
             )
         )
     except ForbiddenError as exc:
-        raise HTTPException(status_code=403, detail=str(exc)) from None
+        raise problem(403, exc) from None
     return _to_response(summary)

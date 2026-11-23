@@ -2,6 +2,7 @@
 import { computed, onMounted, onUnmounted, ref } from "vue";
 
 import { etiquetaDurada } from "../calendari";
+import { t } from "../i18n";
 import type { ModalCalendari } from "../composables/useCalendariReserves";
 import CampPersonesPrevistes from "./CampPersonesPrevistes.vue";
 import { AVIS_MODIFICADA } from "../services/avisos";
@@ -62,10 +63,10 @@ const estatAvis = computed(() => {
   if (!avis) {
     return "";
   }
-  const tipus = avis.type === AVIS_MODIFICADA ? "modificació" : "anul·lació";
+  const tipus = avis.type === AVIS_MODIFICADA ? t("modal.avis.tipusModificacio") : t("modal.avis.tipusAnullacio");
   return avis.read_at
-    ? `Avís de ${tipus} al coordinador: llegit el ${dataHoraMadrid(avis.read_at)}.`
-    : `Avís de ${tipus} al coordinador: pendent de lectura.`;
+    ? t("modal.avis.llegit", { tipus, data: dataHoraMadrid(avis.read_at) })
+    : t("modal.avis.pendent", { tipus });
 });
 
 const reservaBloquejada = computed(
@@ -161,9 +162,9 @@ onUnmounted(() => {
       class="modal-box"
       @submit.prevent="emit('confirmar')"
     >
-      <h2 id="nova-titol" class="font-semibold text-lg" tabindex="-1">Nova reserva</h2>
+      <h2 id="nova-titol" class="font-semibold text-lg" tabindex="-1">{{ t("modal.nova.titol") }}</h2>
       <label class="mt-4 block font-medium" for="espai-nova">
-        Espai
+        {{ t("modal.espai") }}
         <select
           id="espai-nova"
           class="select mt-2 w-full min-h-11 border border-base-300 bg-base-100"
@@ -175,7 +176,7 @@ onUnmounted(() => {
         </select>
       </label>
       <label class="mt-4 block font-medium" for="dia-nova">
-        Dia
+        {{ t("modal.dia") }}
         <input
           id="dia-nova"
           class="input mt-2 w-full min-h-11 border border-base-300 bg-base-100"
@@ -186,7 +187,7 @@ onUnmounted(() => {
         />
       </label>
       <label class="mt-4 block font-medium" for="hora-nova">
-        Hora d’inici
+        {{ t("modal.horaInici") }}
         <input
           id="hora-nova"
           class="input mt-2 w-full min-h-11 border border-base-300 bg-base-100"
@@ -197,8 +198,8 @@ onUnmounted(() => {
           @input="emit('update:horaNova', valorDe($event))"
         />
       </label>
-      <p class="mt-4 font-medium">Durada</p>
-      <div class="mt-2 flex flex-wrap gap-2" role="group" aria-label="Durada">
+      <p class="mt-4 font-medium">{{ t("modal.durada") }}</p>
+      <div class="mt-2 flex flex-wrap gap-2" role="group" :aria-label="t('modal.durada')">
         <button
           v-for="minuts in durades"
           :key="minuts"
@@ -223,10 +224,10 @@ onUnmounted(() => {
       <p v-else-if="nova.resum" class="mt-4">{{ nova.resum }}</p>
       <div class="modal-action">
         <button class="btn btn-ghost min-h-11" type="button" :disabled="enviant" @click="emit('tancar')">
-          Cancel·la
+          {{ t("comu.cancela") }}
         </button>
         <button class="btn btn-primary min-h-11" type="submit" :disabled="enviant || !nova.valida">
-          {{ enviant ? "Reservant…" : "Reserva" }}
+          {{ enviant ? t("modal.reservant") : t("modal.reserva") }}
         </button>
       </div>
     </form>
@@ -236,11 +237,11 @@ onUnmounted(() => {
       class="modal-box"
       @submit.prevent="emit('confirmar')"
     >
-      <h2 id="confirma-titol" class="font-semibold text-lg" tabindex="-1">Confirmar reserva</h2>
+      <h2 id="confirma-titol" class="font-semibold text-lg" tabindex="-1">{{ t("modal.confirmar.titol") }}</h2>
       <p class="py-4">{{ resumPendent }}</p>
       <p v-if="errorDetall" class="text-error" role="alert">{{ errorDetall }}</p>
-      <p class="font-medium">Durada</p>
-      <div class="mt-2 flex flex-wrap gap-2" role="group" aria-label="Durada">
+      <p class="font-medium">{{ t("modal.durada") }}</p>
+      <div class="mt-2 flex flex-wrap gap-2" role="group" :aria-label="t('modal.durada')">
         <button
           v-for="minuts in durades"
           :key="minuts"
@@ -262,10 +263,10 @@ onUnmounted(() => {
       <p v-if="avisAforament" class="mt-2 text-sm" data-avis-aforament>{{ avisAforament }}</p>
       <div class="modal-action">
         <button class="btn btn-ghost min-h-11" type="button" :disabled="enviant" @click="emit('tancar')">
-          Cancel·la
+          {{ t("comu.cancela") }}
         </button>
         <button class="btn btn-primary min-h-11" type="submit" :disabled="enviant">
-          {{ enviant ? "Reservant…" : "Confirma" }}
+          {{ enviant ? t("modal.reservant") : t("modal.confirma") }}
         </button>
       </div>
     </form>
@@ -275,23 +276,23 @@ onUnmounted(() => {
       class="modal-box"
       @submit.prevent="emit('desar')"
     >
-      <h2 id="detall-titol" class="font-semibold text-lg" tabindex="-1">Reserva</h2>
+      <h2 id="detall-titol" class="font-semibold text-lg" tabindex="-1">{{ t("modal.detall.titol") }}</h2>
       <p class="py-2">{{ resumDetall }}</p>
       <p v-if="modal.reserva.coordinator_name && !modal.reserva.mine" class="text-base-content/80">
         {{ modal.reserva.coordinator_name }}
       </p>
       <p v-if="reservaBloquejada" class="mt-1 text-sm" data-reserva-bloquejada>
-        El responsable ha modificat aquesta reserva. Només ell la pot tornar a canviar o anul·lar.
+        {{ t("modal.bloquejada") }}
       </p>
       <p v-if="estatAvis" class="mt-1 text-sm" data-estat-avis>{{ estatAvis }}</p>
       <p v-if="potReprogramar" class="text-sm text-base-content/80">
-        Arrossega la reserva al calendari per canviar l’horari, o tria el dia i l’hora aquí.
-        <template v-if="reprogramacioAmbAvis"> S’avisarà el coordinador.</template>
+        {{ t("modal.reprogramaAjuda") }}
+        <template v-if="reprogramacioAmbAvis"> {{ t("modal.reprogramaAvis") }}</template>
       </p>
       <section v-if="potReprogramar" class="mt-4 grid gap-3" aria-labelledby="horari-reserva">
-        <h3 id="horari-reserva" class="font-medium">Horari</h3>
+        <h3 id="horari-reserva" class="font-medium">{{ t("modal.horari") }}</h3>
         <div>
-          <label class="label" for="dia-reserva">Dia</label>
+          <label class="label" for="dia-reserva">{{ t("modal.dia") }}</label>
           <input
             id="dia-reserva"
             class="input w-full min-h-11 border border-base-300 bg-base-100"
@@ -301,11 +302,11 @@ onUnmounted(() => {
             @input="emit('update:diaHorari', valorDe($event))"
           />
           <p v-if="diesReservables" class="mt-1 text-sm text-base-content/80">
-            Dies en què es pot reservar: {{ diesReservables }}.
+            {{ t("modal.diesReservables", { dies: diesReservables }) }}
           </p>
         </div>
         <div>
-          <label class="label" for="hora-reserva">Hora</label>
+          <label class="label" for="hora-reserva">{{ t("modal.hora") }}</label>
           <input
             id="hora-reserva"
             class="input w-full min-h-11 border border-base-300 bg-base-100"
@@ -314,7 +315,7 @@ onUnmounted(() => {
             :value="horaHorari"
             @input="emit('update:horaHorari', valorDe($event))"
           />
-          <p class="mt-1 text-sm text-base-content/80">Durada: {{ etiquetaDurada(duradaDetall) }}</p>
+          <p class="mt-1 text-sm text-base-content/80">{{ t("modal.duradaDe", { durada: etiquetaDurada(duradaDetall) }) }}</p>
         </div>
         <button
           class="btn btn-outline min-h-11"
@@ -322,7 +323,7 @@ onUnmounted(() => {
           :disabled="enviantReprogramacio"
           @click="emit('canviarHorari')"
         >
-          {{ enviantReprogramacio ? "Canviant…" : "Canvia l’horari" }}
+          {{ enviantReprogramacio ? t("modal.canviant") : t("modal.canviaHorari") }}
         </button>
       </section>
       <CampPersonesPrevistes
@@ -337,7 +338,7 @@ onUnmounted(() => {
       <p v-if="avisAforament" class="mt-2 text-sm" data-avis-aforament>{{ avisAforament }}</p>
       <div class="modal-action flex-wrap gap-2">
         <button class="btn btn-ghost min-h-11" type="button" :disabled="enviantAssistencia" @click="emit('tancar')">
-          Tanca
+          {{ t("comu.tanca") }}
         </button>
         <button
           v-if="potRegistrarAssistencia"
@@ -345,7 +346,7 @@ onUnmounted(() => {
           type="submit"
           :disabled="enviantAssistencia"
         >
-          {{ enviantAssistencia ? "Desant…" : "Desa les persones previstes" }}
+          {{ enviantAssistencia ? t("modal.desant") : t("modal.desaPersones") }}
         </button>
         <button
           v-if="potAnular"
@@ -353,16 +354,16 @@ onUnmounted(() => {
           type="button"
           @click="emit('demanarAnulacio')"
         >
-          Anul·la
+          {{ t("modal.anula") }}
         </button>
       </div>
     </form>
 
     <div v-else-if="modal.tipus === 'confirmar-anulacio'" class="modal-box">
-      <h2 id="anula-titol" class="font-semibold text-lg" tabindex="-1">Anul·lar la reserva</h2>
+      <h2 id="anula-titol" class="font-semibold text-lg" tabindex="-1">{{ t("modal.anular.titol") }}</h2>
       <p class="py-2">{{ resumDetall }}</p>
       <p v-if="modal.reserva.coordinator_name" class="text-base-content/80">{{ modal.reserva.coordinator_name }}</p>
-      <p v-if="reprogramacioAmbAvis" class="mt-4">S’avisarà el coordinador per in-app i correu.</p>
+      <p v-if="reprogramacioAmbAvis" class="mt-4">{{ t("modal.anular.avisCoordinador") }}</p>
       <p v-if="errorDetall" class="mt-2 text-error">{{ errorDetall }}</p>
       <div class="modal-action flex-wrap gap-2">
         <button
@@ -372,7 +373,7 @@ onUnmounted(() => {
           :disabled="enviantAnulacio"
           @click="emit('tornarDetall')"
         >
-          Enrere
+          {{ t("comu.enrere") }}
         </button>
         <button
           class="btn btn-error min-h-11"
@@ -380,7 +381,7 @@ onUnmounted(() => {
           :disabled="enviantAnulacio"
           @click="emit('confirmarAnulacio')"
         >
-          {{ enviantAnulacio ? "Anul·lant…" : reprogramacioAmbAvis ? "Anul·la i avisa" : "Anul·la" }}
+          {{ enviantAnulacio ? t("modal.anulant") : reprogramacioAmbAvis ? t("modal.anulaIAvisa") : t("modal.anula") }}
         </button>
       </div>
     </div>

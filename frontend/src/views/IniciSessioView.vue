@@ -2,6 +2,7 @@
 import { RouterLink } from "vue-router";
 
 import { useIniciSessio } from "../composables/useIniciSessio";
+import { t } from "../i18n";
 
 const {
   camps,
@@ -21,24 +22,24 @@ const {
 
 <template>
   <main class="mx-auto w-full max-w-md px-4 py-6">
-    <h1 class="titol-pantalla">Inicia sessió</h1>
+    <h1 class="titol-pantalla">{{ t("login.titol") }}</h1>
     <p v-if="pas === 'credencials'" class="mt-2 text-base-content/80">
-      Entra amb l’email i la contrasenya del teu compte a l’entitat.
+      {{ t("login.descripcio") }}
     </p>
     <p v-else class="mt-2 text-base-content/80">
-      Introdueix el codi que ha arribat a aquesta finestra. No s’envia a cap altre dispositiu.
+      {{ t("login.descripcioCodi") }}
     </p>
 
     <div v-if="errorGlobal" class="alert alert-error mt-6" role="alert">
       <span>{{ errorGlobal }}</span>
     </div>
     <p v-if="calVerificar" class="mt-4">
-      <RouterLink class="link link-primary" to="/verificar">Torna a enviar el correu de verificació</RouterLink>
+      <RouterLink class="link link-primary" to="/verificar">{{ t("login.reenviaVerificacio") }}</RouterLink>
     </p>
 
     <form v-if="pas === 'credencials'" class="mt-6 space-y-4" @submit.prevent="enviar">
       <fieldset class="fieldset">
-        <label class="label" for="email">Email</label>
+        <label class="label" for="email">{{ t("camp.email") }}</label>
         <input
           id="email"
           v-model="camps.email"
@@ -54,7 +55,7 @@ const {
       </fieldset>
 
       <fieldset class="fieldset">
-        <label class="label" for="password">Contrasenya</label>
+        <label class="label" for="password">{{ t("camp.contrasenya") }}</label>
         <input
           id="password"
           v-model="camps.password"
@@ -70,19 +71,19 @@ const {
       </fieldset>
 
       <button class="btn btn-primary min-h-11 w-full" type="submit" :disabled="enviant">
-        {{ enviant ? "Entrant…" : "Entrar" }}
+        {{ enviant ? t("login.entrant") : t("login.entra") }}
       </button>
     </form>
 
     <form v-else class="mt-6 space-y-4" @submit.prevent="verificar">
-      <p class="text-sm text-base-content/80">Codi rebut en aquesta finestra</p>
+      <p class="text-sm text-base-content/80">{{ t("login.codiRebut") }}</p>
       <p id="codi-rebut" class="font-mono text-2xl tracking-widest" aria-live="polite">
-        {{ codiRebut || "Esperant el codi…" }}
+        {{ codiRebut || t("login.esperantCodi") }}
       </p>
-      <p v-if="horaCaducitat">El codi caduca a les {{ horaCaducitat }}.</p>
+      <p v-if="horaCaducitat">{{ t("login.caducaA", { hora: horaCaducitat }) }}</p>
 
       <fieldset class="fieldset">
-        <label class="label" for="codi">Codi</label>
+        <label class="label" for="codi">{{ t("camp.codi") }}</label>
         <input
           id="codi"
           v-model="camps.codi"
@@ -100,17 +101,17 @@ const {
       </fieldset>
 
       <button class="btn btn-primary min-h-11 w-full" type="submit" :disabled="enviant || !codiRebut || calTornar">
-        {{ enviant ? "Verificant…" : "Verifica" }}
+        {{ enviant ? t("login.verificant") : t("login.verifica") }}
       </button>
-      <button class="btn btn-ghost min-h-11 w-full" type="button" @click="tornar">Torna a començar</button>
+      <button class="btn btn-ghost min-h-11 w-full" type="button" @click="tornar">{{ t("login.tornaComencar") }}</button>
     </form>
 
     <template v-if="pas === 'credencials'">
       <p class="mt-6">
-        <RouterLink class="link link-primary" to="/recuperar">Has oblidat la contrasenya?</RouterLink>
+        <RouterLink class="link link-primary" to="/recuperar">{{ t("login.oblidada") }}</RouterLink>
       </p>
       <p class="mt-3">
-        <RouterLink class="link link-primary" to="/registre">Registra una entitat nova</RouterLink>
+        <RouterLink class="link link-primary" to="/registre">{{ t("login.registraNova") }}</RouterLink>
       </p>
     </template>
   </main>

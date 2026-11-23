@@ -2,24 +2,19 @@
 
 from __future__ import annotations
 
-from app.adapters.public_origin import origen_public
+from app.adapters.public_origin import enllac_amb_idioma, origen_public
 from app.adapters.smtp_transport import SmtpTransport, smtp_config_from_env
+from app.i18n import translate
 from app.ports.email_verification_mail import (
     EmailVerificationMessage,
     NoEmailVerificationMailer,
 )
 
 
-def text_verificacio(token: str, origin: str) -> tuple[str, str]:
-    url = f"{origin}/verificar#{token}"
-    subject = "Verifica el correu d’Espais"
-    body = (
-        "Has registrat una entitat a Espais. "
-        "Obre aquest enllaç per verificar el correu i activar el compte. "
-        "Caduca al cap de 24 hores.\n"
-        f"{url}\n"
-        "Si no ho has demanat tu, ignora aquest missatge."
-    )
+def text_verificacio(token: str, origin: str, locale: str = "ca") -> tuple[str, str]:
+    url = enllac_amb_idioma(f"{origin}/verificar", locale, token)
+    subject = translate(locale, "mail.verification.subject")
+    body = translate(locale, "mail.verification.body", url=url)
     return subject, body
 
 
@@ -34,7 +29,7 @@ class SmtpEmailVerificationMailer:
     def send(self, message: EmailVerificationMessage) -> None:
         if not self._origin:
             raise RuntimeError("sense origen públic per a l’enllaç de verificació")
-        subject, body = text_verificacio(message.token, self._origin)
+        subject, body = text_verificacio(message.token, self._origin, message.locale)
         self._transport.send(to_addr=message.to_email, subject=subject, body=body)
 
 

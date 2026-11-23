@@ -13,6 +13,7 @@ from app.domain.errors import (
     SpaceNotFoundError,
 )
 from app.domain.identity import MembershipRole
+from app.domain.locale import DEFAULT_LOCALE
 from app.domain.notification import Notification, NotificationPayload, NotificationType
 from app.domain.reservation import Reservation, ReservationStatus
 from app.ports.identity import Clock, IdGenerator
@@ -32,6 +33,7 @@ class CancelReservationByResponsibleCommand:
     entity_name: str
     reservation_id: UUID
     reason: str | None = None
+    entity_locale: str = DEFAULT_LOCALE
 
 
 @dataclass(frozen=True)
@@ -70,7 +72,9 @@ class CancelReservationByResponsible:
         if reservation is None:
             raise ReservationNotFoundError()
         if reservation.status == ReservationStatus.CANCELLED:
-            raise InvalidCancellationError("aquesta reserva ja està anul·lada")
+            raise InvalidCancellationError(
+                "aquesta reserva ja està anul·lada", code="reservation.already_cancelled"
+            )
 
         space = self._uow.spaces.get_by_id(command.entity_id, reservation.space_id)
         if space is None:
@@ -91,6 +95,7 @@ class CancelReservationByResponsible:
                 ends_at=reservation.ends_at.isoformat(),
                 responsible_name=command.actor_name,
                 reason=_reason(command.reason),
+                locale=command.entity_locale,
             ),
             created_at=self._clock.now(),
         )

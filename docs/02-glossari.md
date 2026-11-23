@@ -20,6 +20,21 @@ Termes estables. No substituir-los per sinònims al codi, a la UI ni als docs.
 | **Avís** | Notificació in-app + correu + Web Push opcional al coordinador quan el responsable modifica o anul·la una reserva. Té estat de lectura. | alerta |
 | **Anàlisi** | Vistes d’ús per al responsable (ocupació i reserves). A la UI: **Estadístiques**. | dashboard BI, informe PDF (v1) |
 
+## Traduccions (ADR [0028](adr/0028-internacionalitzacio-idioma-per-entitat.md))
+
+L’idioma és el de l’entitat: `ca` (referència), `es`, `en`. No es barregen sinònims en cap idioma.
+
+| Català | Castellà | Anglès |
+|---|---|---|
+| entitat | entidad | organisation |
+| responsable | responsable | manager |
+| coordinador | coordinador | coordinator |
+| espai | espacio | space |
+| reserva | reserva | booking |
+| persones previstes | personas previstas | expected people |
+| aforament | aforo | capacity |
+| avís | aviso | notice |
+
 ## Identificadors al codi
 
 Al backend es poden usar noms anglesos de classe (`Entity`, `Space`, `Reservation`) sempre que la UI i els comentaris de negoci usin el glossari català. No barrejar `Organization` i `Entity`.

@@ -2,6 +2,7 @@
 import { computed, nextTick, onMounted, onUnmounted, ref } from "vue";
 
 import { PALETES, paletaDe } from "../aparenca";
+import { t } from "../i18n";
 import { ApiError } from "../services/http";
 import { requireIdentityApi } from "../services/identitat";
 import { useAparencaStore } from "../stores/aparenca";
@@ -107,7 +108,7 @@ async function triar(id: string) {
     aparenca.setPaletaEntitat(paleta);
   } catch (err) {
     aparenca.setPaletaEntitat(previa);
-    error.value = err instanceof ApiError ? err.message : "No s’ha pogut desar la paleta.";
+    error.value = err instanceof ApiError ? err.message : t("colors.errorDesar");
   } finally {
     enviant.value = false;
   }

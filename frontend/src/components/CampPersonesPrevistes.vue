@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { t } from "../i18n";
+
 /**
  * Camp opcional «Persones previstes»: quantes persones preveu el coordinador o el responsable que
  * participaran. És planificació; Espais no registra ni verifica l'assistència real.
@@ -21,7 +23,7 @@ function alternar(event: Event) {
 
 <template>
   <div class="mt-4" data-persones-previstes>
-    <label class="label" for="persones-previstes">Persones previstes (opcional)</label>
+    <label class="label" for="persones-previstes">{{ t("personesPrevistes.etiqueta") }}</label>
     <input
       id="persones-previstes"
       class="input w-full min-h-11 border border-base-300 bg-base-100"
@@ -38,7 +40,7 @@ function alternar(event: Event) {
       @input="alternar"
     />
     <p id="persones-previstes-ajuda" class="mt-1 text-sm text-base-content/80">
-      Orientatiu: quantes persones preveus que participaran.
+      {{ t("personesPrevistes.ajuda") }}
     </p>
   </div>
 </template>

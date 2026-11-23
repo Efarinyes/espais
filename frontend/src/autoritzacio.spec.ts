@@ -23,6 +23,7 @@ const propies = {
     "analisi",
     "convidar-coordinador",
     "colors-entitat",
+    "idioma-entitat",
     "avisos-enviats",
   ],
   coordinator: ["avisos"],

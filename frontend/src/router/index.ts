@@ -3,6 +3,7 @@ import { createRouter, createWebHistory } from "vue-router";
 import { calVerificarSessio, decisioAcces, esPrivada, metaDeRuta } from "../autoritzacio";
 import TaulerLayout from "../components/TaulerLayout.vue";
 import { refrescarSessio } from "../confirmacioSessio";
+import { esIdioma, setIdioma } from "../i18n";
 import { useSessioStore } from "../stores/sessio";
 import AcceptaInvitacioView from "../views/AcceptaInvitacioView.vue";
 import AnalisiView from "../views/AnalisiView.vue";
@@ -14,6 +15,7 @@ import ConvidaCoordinadorView from "../views/ConvidaCoordinadorView.vue";
 import EspaiEditarView from "../views/EspaiEditarView.vue";
 import EspaiNouView from "../views/EspaiNouView.vue";
 import EspaisView from "../views/EspaisView.vue";
+import IdiomaEntitatView from "../views/IdiomaEntitatView.vue";
 import IniciSessioView from "../views/IniciSessioView.vue";
 import IniciView from "../views/IniciView.vue";
 import PoliticaCookiesView from "../views/PoliticaCookiesView.vue";
@@ -109,6 +111,13 @@ export const router = createRouter({
       ],
     },
     {
+      path: "/entitat/idioma",
+      component: TaulerLayout,
+      children: [
+        { path: "", name: "idioma-entitat", component: IdiomaEntitatView, meta: metaDeRuta("idioma-entitat") },
+      ],
+    },
+    {
       path: "/invitar/:token",
       name: "acceptar-invitacio",
       component: AcceptaInvitacioView,
@@ -122,8 +131,20 @@ function estatSessio() {
   return { iniciada: sessio.iniciada, confirmada: sessio.confirmada, role: sessio.role };
 }
 
+/**
+ * Els enllaços dels correus (verificació, recuperació) porten `?idioma=xx`: l’idioma de l’entitat,
+ * perquè la persona encara no té sessió. Amb sessió iniciada mana l’idioma de l’entitat.
+ */
+function aplicaIdiomaDeLEnllac(query: unknown, iniciada: boolean) {
+  const valor = (query as { idioma?: unknown } | undefined)?.idioma;
+  if (!iniciada && typeof valor === "string" && esIdioma(valor)) {
+    setIdioma(valor);
+  }
+}
+
 router.beforeEach(async (to) => {
   const sessio = useSessioStore();
+  aplicaIdiomaDeLEnllac(to.query, sessio.iniciada);
   if (calVerificarSessio(to.name, sessio)) {
     const resultat = await refrescarSessio();
     if (resultat === "error" && esPrivada(to.name) && to.name !== "inici") {

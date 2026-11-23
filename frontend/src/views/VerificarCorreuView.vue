@@ -2,6 +2,7 @@
 import { RouterLink } from "vue-router";
 
 import { useVerificarCorreu } from "../composables/useVerificarCorreu";
+import { t } from "../i18n";
 
 const {
   camps,
@@ -19,12 +20,12 @@ const {
 
 <template>
   <main class="mx-auto w-full max-w-md px-4 py-6">
-    <h1 class="titol-pantalla">Verifica el correu</h1>
+    <h1 class="titol-pantalla">{{ t("verificar.titol") }}</h1>
     <p v-if="pas === 'confirmar' && !enllacInvalid" class="mt-2 text-base-content/80">
-      Confirma que aquest correu és teu per activar el compte i l’entitat.
+      {{ t("verificar.descripcioConfirmar") }}
     </p>
     <p v-else-if="pas === 'demanar'" class="mt-2 text-base-content/80">
-      Escriu l’email del registre. Si està pendent de verificar, rebràs un enllaç que caduca al cap de 24 hores.
+      {{ t("verificar.descripcioDemanar") }}
     </p>
 
     <div v-if="errorGlobal" class="alert alert-error mt-6" role="alert">
@@ -36,14 +37,14 @@ const {
       type="button"
       @click="demanarEnllacNou"
     >
-      Demana un enllaç nou
+      {{ t("recuperar.enllacNou") }}
     </button>
 
     <template v-if="pas === 'fet'">
       <div class="alert alert-success mt-6" role="status">
         <span>{{ missatge }}</span>
       </div>
-      <RouterLink class="btn btn-primary min-h-11 w-full mt-4" to="/iniciar-sessio">Inicia sessió</RouterLink>
+      <RouterLink class="btn btn-primary min-h-11 w-full mt-4" to="/iniciar-sessio">{{ t("comu.inicia") }}</RouterLink>
     </template>
 
     <template v-else>
@@ -53,13 +54,13 @@ const {
 
       <form v-if="pas === 'confirmar' && !enllacInvalid" class="mt-6" @submit.prevent="confirmar">
         <button class="btn btn-primary min-h-11 w-full" type="submit" :disabled="enviant">
-          {{ enviant ? "Activant…" : "Activa el compte" }}
+          {{ enviant ? t("verificar.activant") : t("verificar.activa") }}
         </button>
       </form>
 
       <form v-if="pas === 'demanar'" class="mt-6 space-y-4" @submit.prevent="demanar">
         <fieldset class="fieldset">
-          <label class="label" for="email">Email</label>
+          <label class="label" for="email">{{ t("camp.email") }}</label>
           <input
             id="email"
             v-model="camps.email"
@@ -74,12 +75,12 @@ const {
           <p v-if="errorsCamp.email" id="email-error" class="text-error" role="alert">{{ errorsCamp.email }}</p>
         </fieldset>
         <button class="btn btn-primary min-h-11 w-full" type="submit" :disabled="enviant">
-          {{ enviant ? "Enviant…" : "Envia l’enllaç" }}
+          {{ enviant ? t("camp.enviant") : t("recuperar.envia") }}
         </button>
       </form>
 
       <p class="mt-6">
-        <RouterLink class="link link-primary" to="/iniciar-sessio">Torna a iniciar sessió</RouterLink>
+        <RouterLink class="link link-primary" to="/iniciar-sessio">{{ t("recuperar.tornaLogin") }}</RouterLink>
       </p>
     </template>
   </main>

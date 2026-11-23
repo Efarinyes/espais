@@ -1,6 +1,10 @@
+import { etiquetaLocale, t } from "../i18n";
+
+const FUS = "Europe/Madrid";
+
 export function horaMadrid(iso: string): string {
-  return new Intl.DateTimeFormat("ca-ES", {
-    timeZone: "Europe/Madrid",
+  return new Intl.DateTimeFormat(etiquetaLocale.value, {
+    timeZone: FUS,
     hour: "2-digit",
     minute: "2-digit",
     hour12: false,
@@ -8,19 +12,19 @@ export function horaMadrid(iso: string): string {
 }
 
 export function intervalMadrid(inici: string, fi: string): string {
-  const data = new Intl.DateTimeFormat("ca-ES", {
-    timeZone: "Europe/Madrid",
+  const data = new Intl.DateTimeFormat(etiquetaLocale.value, {
+    timeZone: FUS,
     weekday: "long",
     day: "numeric",
     month: "long",
     year: "numeric",
   }).format(new Date(inici));
-  return `${data}, de ${horaMadrid(inici)} a ${horaMadrid(fi)}`;
+  return t("format.interval", { data, inici: horaMadrid(inici), fi: horaMadrid(fi) });
 }
 
 export function dataHoraMadrid(iso: string): string {
-  return new Intl.DateTimeFormat("ca-ES", {
-    timeZone: "Europe/Madrid",
+  return new Intl.DateTimeFormat(etiquetaLocale.value, {
+    timeZone: FUS,
     weekday: "short",
     day: "numeric",
     month: "short",
@@ -32,8 +36,8 @@ export function dataHoraMadrid(iso: string): string {
 
 /** «dj., 10 de set.»: el dia d’una reserva en una llista. */
 export function diaMadrid(iso: string): string {
-  return new Intl.DateTimeFormat("ca-ES", {
-    timeZone: "Europe/Madrid",
+  return new Intl.DateTimeFormat(etiquetaLocale.value, {
+    timeZone: FUS,
     weekday: "short",
     day: "numeric",
     month: "short",

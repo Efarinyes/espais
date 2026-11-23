@@ -339,6 +339,7 @@ def test_la_passarel_envia_el_text_com_a_json_amb_ttl_i_temps_maxim(monkeypatch:
         "body": "Cos",
         "url": "/avisos?avis=1",
         "tag": "avis-1",
+        "lang": "ca",
     }
     assert call["subscription_info"] == {
         "endpoint": ENDPOINT,

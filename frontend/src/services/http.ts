@@ -1,3 +1,7 @@
+import { idioma, t } from "../i18n";
+
+export const CAPCALERA_IDIOMA = "X-Espais-Idioma";
+
 export class ApiError extends Error {
   readonly status: number;
 
@@ -18,6 +22,8 @@ export async function fetchApi<T>(url: string, options: OpcionsApi = {}): Promis
   if (token) {
     capcaleres.set("Authorization", `Bearer ${token}`);
   }
+  // Les pantalles públiques no tenen entitat: el backend fa servir aquest idioma només llavors.
+  capcaleres.set(CAPCALERA_IDIOMA, idioma.value);
   const metode = (resta.method ?? "GET").toUpperCase();
   if (
     resta.body !== undefined &&
@@ -55,5 +61,5 @@ async function missatgeError(res: Response): Promise<string> {
   } catch {
     /* cos no JSON */
   }
-  return "S’ha produït un error.";
+  return t("comu.errorGeneric");
 }

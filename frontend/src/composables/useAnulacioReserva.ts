@@ -1,5 +1,6 @@
 import { computed, ref, type Ref } from "vue";
 
+import { t } from "../i18n";
 import { ApiError } from "../services/http";
 import { requireReservesApi, type ReservaDto } from "../services/reserves";
 import { useSessioStore } from "../stores/sessio";
@@ -62,11 +63,11 @@ export function useAnulacioReserva(deps: AnulacioReservaDeps) {
       return anulada;
     } catch (err) {
       if (err instanceof ApiError && err.status === 403) {
-        deps.errorDetall.value = "Només el responsable pot anul·lar una reserva amb avís al coordinador.";
+        deps.errorDetall.value = t("reserva.error.nomesResponsableAnular");
       } else if (err instanceof ApiError) {
         deps.errorDetall.value = err.message;
       } else {
-        deps.errorDetall.value = "No s’ha pogut anul·lar la reserva.";
+        deps.errorDetall.value = t("reserva.error.anular");
       }
       return null;
     } finally {

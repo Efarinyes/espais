@@ -2,6 +2,7 @@
 import { computed, onMounted } from "vue";
 
 import { usePush } from "../composables/usePush";
+import { t } from "../i18n";
 
 const { estat, ocupat, error, inicialitzar, activar, desactivar } = usePush();
 
@@ -20,43 +21,41 @@ const visible = computed(() => estat.value !== "carregant" && estat.value !== "d
     data-activa-push
   >
     <div class="card-body gap-2">
-      <h2 id="notificacions-dispositiu" class="card-title text-base">Notificacions al dispositiu</h2>
+      <h2 id="notificacions-dispositiu" class="card-title text-base">{{ t("push.titol") }}</h2>
 
       <template v-if="estat === 'actiu'">
-        <p>Aquest dispositiu rebrà un avís quan el responsable modifiqui o anul·li una reserva teva.</p>
+        <p>{{ t("push.actiu") }}</p>
         <div class="card-actions">
           <button class="btn btn-outline min-h-11" type="button" :disabled="ocupat" @click="desactivar">
-            {{ ocupat ? "Desactivant…" : "Desactiva les notificacions" }}
+            {{ ocupat ? t("push.desactivant") : t("push.desactiva") }}
           </button>
         </div>
       </template>
 
       <template v-else-if="estat === 'inactiu'">
-        <p>Rep un avís al mòbil o a l’ordinador quan el responsable modifiqui o anul·li una reserva teva.</p>
+        <p>{{ t("push.inactiu") }}</p>
         <div class="card-actions">
           <button class="btn btn-primary min-h-11" type="button" :disabled="ocupat" @click="activar">
-            {{ ocupat ? "Activant…" : "Activa les notificacions" }}
+            {{ ocupat ? t("push.activant") : t("push.activa") }}
           </button>
         </div>
       </template>
 
       <p v-else-if="estat === 'bloquejat'">
-        Has bloquejat les notificacions d’Espais en aquest navegador. Per rebre-les, permet-les als ajustos del
-        navegador i torna a carregar la pàgina.
+        {{ t("push.bloquejat") }}
       </p>
 
       <p v-else-if="estat === 'cal-instalar'">
-        A l’iPhone i a l’iPad cal afegir Espais a la pantalla d’inici i obrir-lo des d’allà per poder rebre
-        notificacions.
+        {{ t("push.calInstalar") }}
       </p>
 
       <p v-else-if="estat === 'no-suportat'">
-        Aquest navegador no pot rebre notificacions fora d’Espais. Els avisos continuaran sortint aquí.
+        {{ t("push.noSuportat") }}
       </p>
 
       <p v-if="error" class="text-error" role="alert">{{ error }}</p>
       <p class="text-sm text-base-content/70">
-        Una notificació al dispositiu no compta com a llegida: l’avís es marca com a llegit quan l’obres a Espais.
+        {{ t("push.nota") }}
       </p>
     </div>
   </section>

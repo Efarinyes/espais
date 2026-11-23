@@ -10,6 +10,7 @@ from typing import Protocol
 class PasswordResetMessage:
     to_email: str
     token: str
+    locale: str = "ca"
 
 
 class PasswordResetMailer(Protocol):

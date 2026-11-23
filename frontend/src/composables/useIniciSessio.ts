@@ -1,14 +1,15 @@
 import { inject, onScopeDispose, reactive, ref } from "vue";
 import { useRouter } from "vue-router";
 
+import { etiquetaLocale, t } from "../i18n";
 import { destiDespresSessio } from "../navegacio";
 import { ConnexioVerificacioError, canalVerificacioKey } from "../services/canalVerificacio";
 import { ApiError } from "../services/http";
 import { requireIdentityApi } from "../services/identitat";
 import { useSessioStore } from "../stores/sessio";
 
-const MISSATGE_CONNEXIO = "No s’ha pogut obrir la connexió de verificació. Torna-ho a provar.";
-const MISSATGE_TALL = "S’ha tallat la connexió. Torna a iniciar el procés.";
+const MISSATGE_CONNEXIO = () => t("login.errorConnexio");
+const MISSATGE_TALL = () => t("login.errorTall");
 
 export function useIniciSessio() {
   const api = requireIdentityApi();
@@ -46,7 +47,7 @@ export function useIniciSessio() {
     if (ignoraDesconnexio || pas.value !== "verificacio") {
       return;
     }
-    errorGlobal.value = MISSATGE_TALL;
+    errorGlobal.value = MISSATGE_TALL();
     pas.value = "credencials";
     codiRebut.value = "";
     horaCaducitat.value = "";
@@ -57,7 +58,7 @@ export function useIniciSessio() {
     if (Number.isNaN(data.getTime())) {
       return "";
     }
-    return data.toLocaleTimeString("ca", { hour: "2-digit", minute: "2-digit" });
+    return data.toLocaleTimeString(etiquetaLocale.value, { hour: "2-digit", minute: "2-digit" });
   }
 
   function programaCaducitat(iso: string) {
@@ -67,21 +68,21 @@ export function useIniciSessio() {
     const ms = new Date(iso).getTime() - Date.now();
     caducitat = setTimeout(() => {
       if (pas.value === "verificacio") {
-        errorGlobal.value = "El codi ha caducat. Torna a iniciar el procés.";
+        errorGlobal.value = t("login.codiCaducat");
         calTornar.value = true;
       }
     }, Math.max(0, ms));
   }
 
   function validaCredencials(): boolean {
-    errorsCamp.email = camps.email.trim() ? "" : "L’email és obligatori.";
-    errorsCamp.password = camps.password ? "" : "La contrasenya és obligatòria.";
+    errorsCamp.email = camps.email.trim() ? "" : t("camp.emailObligatori");
+    errorsCamp.password = camps.password ? "" : t("camp.contrasenyaObligatoria");
     return !errorsCamp.email && !errorsCamp.password;
   }
 
   function errorCredencials(err: unknown) {
     if (err instanceof ApiError && err.status === 401) {
-      errorGlobal.value = "Email o contrasenya incorrectes.";
+      errorGlobal.value = t("login.credencialsIncorrectes");
       return;
     }
     if (err instanceof ApiError && err.status === 403) {
@@ -90,14 +91,14 @@ export function useIniciSessio() {
       return;
     }
     if (err instanceof ConnexioVerificacioError) {
-      errorGlobal.value = MISSATGE_CONNEXIO;
+      errorGlobal.value = MISSATGE_CONNEXIO();
       return;
     }
     if (err instanceof ApiError) {
       errorGlobal.value = err.message;
       return;
     }
-    errorGlobal.value = "No s’ha pogut iniciar la sessió.";
+    errorGlobal.value = t("login.error");
   }
 
   async function enviar() {
@@ -131,9 +132,9 @@ export function useIniciSessio() {
     } catch (err) {
       if (err instanceof ConnexioVerificacioError) {
         if (pas.value !== "verificacio" && !errorGlobal.value) {
-          errorGlobal.value = MISSATGE_CONNEXIO;
+          errorGlobal.value = MISSATGE_CONNEXIO();
         } else if (pas.value === "verificacio") {
-          errorGlobal.value = MISSATGE_TALL;
+          errorGlobal.value = MISSATGE_TALL();
           pas.value = "credencials";
         }
         return;
@@ -155,7 +156,7 @@ export function useIniciSessio() {
     }
     const codi = camps.codi.trim();
     if (!codi) {
-      errorsCamp.codi = "El codi és obligatori.";
+      errorsCamp.codi = t("login.codiObligatori");
       return;
     }
     enviant.value = true;
@@ -174,7 +175,7 @@ export function useIniciSessio() {
       } else if (err instanceof ApiError) {
         errorGlobal.value = err.message;
       } else {
-        errorGlobal.value = "No s’ha pogut iniciar la sessió.";
+        errorGlobal.value = t("login.error");
       }
     } finally {
       enviant.value = false;

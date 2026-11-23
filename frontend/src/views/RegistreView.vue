@@ -2,17 +2,17 @@
 import { RouterLink } from "vue-router";
 
 import { useRegistre } from "../composables/useRegistre";
+import { IDIOMES, NOM_IDIOMA, t } from "../i18n";
 
-const { camps, errorsCamp, errorGlobal, enviant, reenviant, pendent, missatge, lliurament, enviar, reenviar } =
+const { camps, idiomaEntitat, errorsCamp, errorGlobal, enviant, reenviant, pendent, missatge, lliurament, enviar, reenviar } =
   useRegistre();
 </script>
 
 <template>
   <main class="mx-auto w-full max-w-md px-4 py-6">
-    <h1 class="titol-pantalla">Registra l’entitat</h1>
+    <h1 class="titol-pantalla">{{ t("registre.titol") }}</h1>
     <p class="mt-2 text-base-content/80">
-      Un sol pas: dades de l’entitat i del primer responsable. Sense cobrament. Després cal verificar el correu per
-      entrar.
+      {{ t("registre.descripcio") }}
     </p>
 
     <div v-if="errorGlobal" class="alert alert-error mt-6" role="alert">
@@ -28,19 +28,19 @@ const { camps, errorsCamp, errorGlobal, enviant, reenviant, pendent, missatge, l
         <span>{{ missatge }}</span>
       </div>
       <button class="btn btn-primary min-h-11 w-full mt-4" type="button" :disabled="reenviant" @click="reenviar">
-        {{ reenviant ? "Enviant…" : "Torna a enviar el correu" }}
+        {{ reenviant ? t("camp.enviant") : t("registre.reenvia") }}
       </button>
       <p class="mt-6">
-        <RouterLink class="link link-primary" to="/verificar">Ja tens l’enllaç? Verifica el correu</RouterLink>
+        <RouterLink class="link link-primary" to="/verificar">{{ t("registre.teEnllac") }}</RouterLink>
       </p>
       <p class="mt-3">
-        <RouterLink class="link link-primary" to="/iniciar-sessio">Ja has verificat el correu? Inicia sessió</RouterLink>
+        <RouterLink class="link link-primary" to="/iniciar-sessio">{{ t("registre.jaVerificat") }}</RouterLink>
       </p>
     </template>
 
     <form v-else class="mt-6 space-y-4" @submit.prevent="enviar">
       <fieldset class="fieldset">
-        <label class="label" for="entity_name">Nom de l’entitat</label>
+        <label class="label" for="entity_name">{{ t("registre.nomEntitat") }}</label>
         <input
           id="entity_name"
           v-model="camps.entity_name"
@@ -55,18 +55,18 @@ const { camps, errorsCamp, errorGlobal, enviant, reenviant, pendent, missatge, l
       </fieldset>
 
       <fieldset class="fieldset">
-        <label class="label" for="typology">Tipologia (opcional)</label>
+        <label class="label" for="typology">{{ t("registre.tipologia") }}</label>
         <input
           id="typology"
           v-model="camps.typology"
           class="input w-full min-h-11"
           name="typology"
-          placeholder="associació de veïns, biblioteca…"
+          :placeholder="t('registre.tipologiaExemple')"
         />
       </fieldset>
 
       <fieldset class="fieldset">
-        <label class="label" for="responsible_name">Nom del responsable</label>
+        <label class="label" for="responsible_name">{{ t("registre.nomResponsable") }}</label>
         <input
           id="responsible_name"
           v-model="camps.responsible_name"
@@ -81,7 +81,7 @@ const { camps, errorsCamp, errorGlobal, enviant, reenviant, pendent, missatge, l
       </fieldset>
 
       <fieldset class="fieldset">
-        <label class="label" for="email">Email</label>
+        <label class="label" for="email">{{ t("camp.email") }}</label>
         <input
           id="email"
           v-model="camps.email"
@@ -97,7 +97,7 @@ const { camps, errorsCamp, errorGlobal, enviant, reenviant, pendent, missatge, l
       </fieldset>
 
       <fieldset class="fieldset">
-        <label class="label" for="password">Contrasenya</label>
+        <label class="label" for="password">{{ t("camp.contrasenya") }}</label>
         <input
           id="password"
           v-model="camps.password"
@@ -113,13 +113,21 @@ const { camps, errorsCamp, errorGlobal, enviant, reenviant, pendent, missatge, l
         <p v-if="errorsCamp.password" id="password-error" class="text-error" role="alert">{{ errorsCamp.password }}</p>
       </fieldset>
 
+      <fieldset class="fieldset">
+        <label class="label" for="locale">{{ t("registre.idioma") }}</label>
+        <select id="locale" v-model="idiomaEntitat" class="select w-full min-h-11" name="locale" aria-describedby="locale-ajuda">
+          <option v-for="codi in IDIOMES" :key="codi" :value="codi" :lang="codi">{{ NOM_IDIOMA[codi] }}</option>
+        </select>
+        <p id="locale-ajuda" class="text-sm text-base-content/70">{{ t("registre.idiomaAjuda") }}</p>
+      </fieldset>
+
       <button class="btn btn-primary min-h-11 w-full" type="submit" :disabled="enviant">
-        {{ enviant ? "Registrant…" : "Registrar l’entitat" }}
+        {{ enviant ? t("registre.registrant") : t("registre.registra") }}
       </button>
     </form>
 
     <p class="mt-6">
-      <RouterLink class="link link-primary" to="/iniciar-sessio">Ja tens compte? Inicia sessió</RouterLink>
+      <RouterLink class="link link-primary" to="/iniciar-sessio">{{ t("registre.jaTensCompte") }}</RouterLink>
     </p>
   </main>
 </template>

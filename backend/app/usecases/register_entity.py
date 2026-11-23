@@ -14,6 +14,7 @@ from app.domain.identity import (
     User,
     require_valid_password,
 )
+from app.domain.locale import DEFAULT_LOCALE, is_supported_locale
 from app.ports.identity import Clock, IdentityUnitOfWork, IdGenerator, PasswordHasher
 
 
@@ -24,6 +25,7 @@ class RegisterEntityCommand:
     responsible_name: str
     email: str
     password: str
+    locale: str = DEFAULT_LOCALE
 
 
 @dataclass(frozen=True)
@@ -55,12 +57,23 @@ class RegisterEntity:
             typology = None
 
         if not entity_name:
-            raise InvalidRegistrationError("el nom de l’entitat és obligatori")
+            raise InvalidRegistrationError(
+                "el nom de l’entitat és obligatori", code="registration.entity_name_required"
+            )
         if not responsible_name:
-            raise InvalidRegistrationError("el nom del responsable és obligatori")
+            raise InvalidRegistrationError(
+                "el nom del responsable és obligatori",
+                code="registration.responsible_name_required",
+            )
         if not email:
-            raise InvalidRegistrationError("l’email és obligatori")
+            raise InvalidRegistrationError(
+                "l’email és obligatori", code="registration.email_required"
+            )
         require_valid_password(command.password)
+        if not is_supported_locale(command.locale):
+            raise InvalidRegistrationError(
+                "l’idioma no és vàlid", code="registration.locale_invalid"
+            )
 
         if self._uow.users.get_by_email(email) is not None:
             raise DuplicateEmailError(email)
@@ -77,6 +90,7 @@ class RegisterEntity:
             created_at=now,
             palette=DEFAULT_ENTITY_PALETTE,
             activated_at=None,
+            locale=command.locale,
         )
         user = User(
             id=user_id,

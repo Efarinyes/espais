@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import Depends, HTTPException, Request
+from fastapi import Depends, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import sessionmaker
 
@@ -37,6 +37,7 @@ from app.adapters.webpush import (
     VapidConfig,
     push_host_suffixes_from_env,
 )
+from app.api.problems import problem
 from app.domain.errors import EmailNotVerifiedError, SessionNotFoundError
 from app.ports.identity import TokenIssuer
 from app.ports.notifications import Notifier
@@ -79,6 +80,7 @@ from app.usecases.request_password_reset import (
 from app.usecases.reschedule_reservation import RescheduleReservation
 from app.usecases.resolve_session import ResolveSession, SessionView
 from app.usecases.unregister_push_subscription import UnregisterPushSubscription
+from app.usecases.update_entity_locale import UpdateEntityLocale
 from app.usecases.update_entity_palette import UpdateEntityPalette
 from app.usecases.update_space import UpdateSpace
 
@@ -97,6 +99,7 @@ class IdentityHttp:
     preview: GetInvitation
     accept: AcceptInvitation
     update_palette: UpdateEntityPalette
+    update_locale: UpdateEntityLocale
     list_coordinators: ListEntityCoordinators
     confirm_reset: ConfirmPasswordReset
     issue_verification: IssueEmailVerification
@@ -181,6 +184,7 @@ def get_identity_http(request: Request) -> Iterator[IdentityHttp]:
             preview=GetInvitation(uow, clock),
             accept=AcceptInvitation(uow, clock, ids, hasher),
             update_palette=UpdateEntityPalette(uow),
+            update_locale=UpdateEntityLocale(uow),
             list_coordinators=ListEntityCoordinators(uow),
             confirm_reset=ConfirmPasswordReset(uow, clock, hasher),
             issue_verification=IssueEmailVerification(
@@ -262,16 +266,16 @@ def require_session(
     creds: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer_scheme)],
 ) -> Iterator[SessionView]:
     if creds is None or creds.scheme.lower() != "bearer":
-        raise HTTPException(status_code=401, detail="cal iniciar sessió")
+        raise problem(401, "session.login_required")
     issuer = get_token_issuer(request)
     user_id = issuer.parse(creds.credentials)
     if user_id is None:
-        raise HTTPException(status_code=401, detail="sessió invàlida")
+        raise problem(401, "session.invalid")
 
     revocation = SqlAlchemyRevocationUnitOfWork(get_session_factory(request))
     try:
         if revocation.revoked_tokens.contains(issuer.fingerprint(creds.credentials)):
-            raise HTTPException(status_code=401, detail="sessió invàlida")
+            raise problem(401, "session.invalid")
     finally:
         revocation.close()
 
@@ -280,10 +284,11 @@ def require_session(
         try:
             view = ResolveSession(uow).execute(user_id)
         except (SessionNotFoundError, EmailNotVerifiedError):
-            raise HTTPException(status_code=401, detail="sessió invàlida") from None
+            raise problem(401, "session.invalid") from None
         token_version = issuer.session_version(creds.credentials)
         if token_version is None or token_version != view.session_version:
-            raise HTTPException(status_code=401, detail="sessió invàlida")
+            raise problem(401, "session.invalid")
+        request.state.locale = view.locale
         yield view
     finally:
         uow.close()

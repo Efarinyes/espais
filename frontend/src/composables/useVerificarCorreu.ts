@@ -2,6 +2,7 @@ import { reactive, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 
 import { decodificaToken, fragmentCru, treuFragment } from "../enllacFragment";
+import { t } from "../i18n";
 import { ApiError } from "../services/http";
 import { requireIdentityApi } from "../services/identitat";
 import { useSessioStore } from "../stores/sessio";
@@ -47,7 +48,7 @@ export function useVerificarCorreu() {
   );
 
   function validaEmail(): boolean {
-    errorsCamp.email = camps.email.trim() ? "" : "L’email és obligatori.";
+    errorsCamp.email = camps.email.trim() ? "" : t("camp.emailObligatori");
     return !errorsCamp.email;
   }
 
@@ -62,7 +63,7 @@ export function useVerificarCorreu() {
       const resposta = await api.demanarVerificacio(camps.email.trim());
       missatge.value = resposta.detall;
     } catch {
-      errorGlobal.value = "No s’ha pogut enviar la sol·licitud.";
+      errorGlobal.value = t("registre.errorSolicitud");
     } finally {
       enviant.value = false;
     }
@@ -85,7 +86,7 @@ export function useVerificarCorreu() {
       } else if (err instanceof ApiError) {
         errorGlobal.value = err.message;
       } else {
-        errorGlobal.value = "No s’ha pogut verificar el correu.";
+        errorGlobal.value = t("verificar.error");
       }
     } finally {
       enviant.value = false;

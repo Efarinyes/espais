@@ -22,6 +22,7 @@ from app.domain.email_verification import EmailVerification
 from app.domain.errors import DuplicateEmailError
 from app.domain.identity import Entity, Membership, MembershipRole, User
 from app.domain.invitation import Invitation
+from app.domain.locale import locale_or_default
 from app.domain.password_reset import PasswordReset, RecoveryAttempt
 
 
@@ -39,6 +40,7 @@ def _entity_from_row(row: EntityRow) -> Entity:
         created_at=_aware(row.created_at),
         palette=row.palette,
         activated_at=_aware(row.activated_at) if row.activated_at is not None else None,
+        locale=locale_or_default(row.locale),
     )
 
 
@@ -87,6 +89,7 @@ class SqlAlchemyEntityRepository:
                 typology=entity.typology,
                 palette=entity.palette,
                 activated_at=entity.activated_at,
+                locale=entity.locale,
                 created_at=entity.created_at,
             )
         )
@@ -106,6 +109,7 @@ class SqlAlchemyEntityRepository:
         row.typology = entity.typology
         row.palette = entity.palette
         row.activated_at = entity.activated_at
+        row.locale = entity.locale
         self._session.flush()
 
     def list_all(self) -> list[Entity]:

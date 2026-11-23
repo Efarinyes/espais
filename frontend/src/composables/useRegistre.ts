@@ -1,5 +1,6 @@
-import { reactive, ref } from "vue";
+import { computed, reactive, ref } from "vue";
 
+import { idioma, setIdioma, t, type Idioma } from "../i18n";
 import { ApiError } from "../services/http";
 import { requireIdentityApi, type LliuramentVerificacio } from "../services/identitat";
 
@@ -12,6 +13,11 @@ export function useRegistre() {
     responsible_name: "",
     email: "",
     password: "",
+  });
+  /** L’idioma triat per a l’entitat nova: també és el de la pantalla mentre es registra. */
+  const idiomaEntitat = computed<Idioma>({
+    get: () => idioma.value,
+    set: (valor) => setIdioma(valor),
   });
   const errorsCamp = reactive({
     entity_name: "",
@@ -27,13 +33,13 @@ export function useRegistre() {
   const lliurament = ref<LliuramentVerificacio | "">("");
 
   function valida(): boolean {
-    errorsCamp.entity_name = camps.entity_name.trim() ? "" : "El nom de l’entitat és obligatori.";
+    errorsCamp.entity_name = camps.entity_name.trim() ? "" : t("registre.nomEntitatObligatori");
     errorsCamp.responsible_name = camps.responsible_name.trim()
       ? ""
-      : "El nom del responsable és obligatori.";
-    errorsCamp.email = camps.email.trim() ? "" : "L’email és obligatori.";
+      : t("registre.nomResponsableObligatori");
+    errorsCamp.email = camps.email.trim() ? "" : t("camp.emailObligatori");
     errorsCamp.password =
-      camps.password.length >= 8 ? "" : "La contrasenya ha de tenir com a mínim 8 caràcters.";
+      camps.password.length >= 8 ? "" : t("camp.contrasenyaCurta");
     return !errorsCamp.entity_name && !errorsCamp.responsible_name && !errorsCamp.email && !errorsCamp.password;
   }
 
@@ -53,6 +59,7 @@ export function useRegistre() {
         responsible_name: camps.responsible_name,
         email: camps.email,
         password: camps.password,
+        locale: idioma.value,
       });
       missatge.value = resultat.detall;
       lliurament.value = resultat.lliurament;
@@ -62,11 +69,11 @@ export function useRegistre() {
         return;
       }
       if (err instanceof ApiError && err.status === 409) {
-        errorGlobal.value = "No s’ha pogut completar el registre. Revisa les dades o inicia la sessió.";
+        errorGlobal.value = t("registre.conflicte");
       } else if (err instanceof ApiError) {
         errorGlobal.value = err.message;
       } else {
-        errorGlobal.value = "No s’ha pogut completar el registre.";
+        errorGlobal.value = t("registre.error");
       }
     } finally {
       enviant.value = false;
@@ -80,7 +87,7 @@ export function useRegistre() {
       const resultat = await api.demanarVerificacio(camps.email.trim());
       missatge.value = resultat.detall;
     } catch {
-      errorGlobal.value = "No s’ha pogut enviar la sol·licitud.";
+      errorGlobal.value = t("registre.errorSolicitud");
     } finally {
       reenviant.value = false;
     }
@@ -88,6 +95,7 @@ export function useRegistre() {
 
   return {
     camps,
+    idiomaEntitat,
     errorsCamp,
     errorGlobal,
     enviant,

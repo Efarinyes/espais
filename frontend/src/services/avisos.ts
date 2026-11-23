@@ -1,5 +1,6 @@
 import { inject, type InjectionKey } from "vue";
 
+import { etiquetaLocale, t, type MessageKey } from "../i18n";
 import { fetchApi } from "./http";
 
 export type AvisDto = {
@@ -32,42 +33,41 @@ export type AvisosApi = {
 
 /** Títol visible de l’avís: diu clarament si la reserva s’ha modificat o anul·lat. */
 export function titolReservaAvis(avis: Pick<AvisDto, "type" | "space_name">): string {
-  const accio = avis.type === AVIS_MODIFICADA ? "modificada" : "anul·lada";
-  return `Reserva ${accio}: ${avis.space_name}`;
+  const clau = avis.type === AVIS_MODIFICADA ? "avis.titolModificada" : "avis.titolAnullada";
+  return t(clau, { espai: avis.space_name });
 }
 
 export function titolAvis(avis: Pick<AvisDto, "type" | "space_name">): string {
-  if (avis.type === "reservation_rescheduled") {
-    return `Reserva reprogramada: ${avis.space_name}`;
-  }
-  return `Reserva anul·lada: ${avis.space_name}`;
+  const clau = avis.type === AVIS_MODIFICADA ? "avis.titolReprogramada" : "avis.titolAnullada";
+  return t(clau, { espai: avis.space_name });
 }
 
 /** Etiqueta curta del tipus d’avís: es llegeix sense mirar el color. */
 export function etiquetaAvis(avis: Pick<AvisDto, "type">): string {
-  return avis.type === AVIS_MODIFICADA ? "Modificada" : "Anul·lada";
+  return avis.type === AVIS_MODIFICADA ? t("avis.etiquetaModificada") : t("avis.etiquetaAnullada");
 }
 
 export function missatgeAvis(avis: Pick<AvisDto, "type">): string {
-  return avis.type === AVIS_MODIFICADA
-    ? "Aquesta reserva ha estat modificada."
-    : "Aquesta reserva ha estat anul·lada.";
+  return avis.type === AVIS_MODIFICADA ? t("avis.missatgeModificada") : t("avis.missatgeAnullada");
 }
 
-const NOM_CANVI: Record<string, string> = {
-  date: "el dia",
-  start_time: "l’hora d’inici",
-  end_time: "l’hora de fi",
+const CLAU_CANVI: Record<string, MessageKey> = {
+  date: "avis.canvi.date",
+  start_time: "avis.canvi.start_time",
+  end_time: "avis.canvi.end_time",
 };
 
 /** «Ha canviat el dia i l’hora d’inici.» Buit si no hi ha canvis coneguts. */
 export function descripcioCanvis(changes: readonly string[] | undefined): string {
-  const noms = (changes ?? []).map((canvi) => NOM_CANVI[canvi]).filter((nom): nom is string => Boolean(nom));
+  const noms = (changes ?? [])
+    .map((canvi) => CLAU_CANVI[canvi])
+    .filter((clau): clau is MessageKey => Boolean(clau))
+    .map((clau) => t(clau));
   if (noms.length === 0) {
     return "";
   }
-  const llista = noms.length === 1 ? noms[0] : `${noms.slice(0, -1).join(", ")} i ${noms[noms.length - 1]}`;
-  return `Ha canviat ${llista}.`;
+  const llista = new Intl.ListFormat(etiquetaLocale.value, { style: "long", type: "conjunction" }).format(noms);
+  return t("avis.canvis", { llista });
 }
 
 /** Dia (Europe/Madrid) en format ISO, per obrir el calendari a la reserva. */

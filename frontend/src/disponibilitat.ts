@@ -1,5 +1,7 @@
 import "temporal-polyfill/global";
 
+import { etiquetaLocale, t, type MessageKey } from "./i18n";
+
 export type FinestraDto = {
   weekday: number;
   start: string;
@@ -14,15 +16,21 @@ export type DiaHorari = {
   end: string;
 };
 
-export const DIES_SETMANA: { weekday: number; etiqueta: string }[] = [
-  { weekday: 0, etiqueta: "Dilluns" },
-  { weekday: 1, etiqueta: "Dimarts" },
-  { weekday: 2, etiqueta: "Dimecres" },
-  { weekday: 3, etiqueta: "Dijous" },
-  { weekday: 4, etiqueta: "Divendres" },
-  { weekday: 5, etiqueta: "Dissabte" },
-  { weekday: 6, etiqueta: "Diumenge" },
-];
+const CLAU_DIA = ["dia.0", "dia.1", "dia.2", "dia.3", "dia.4", "dia.5", "dia.6"] as const satisfies readonly MessageKey[];
+
+/** Dies de la setmana (dilluns = 0). `etiqueta` és el nom en l’idioma actual. */
+export const DIES_SETMANA: { weekday: number; etiqueta: string }[] = CLAU_DIA.map((clau, weekday) => ({
+  weekday,
+  get etiqueta(): string {
+    return t(clau);
+  },
+}));
+
+/** El nom del dia (dilluns = 0) en l’idioma actual. */
+export function nomDia(weekday: number): string {
+  const clau = CLAU_DIA[weekday];
+  return clau ? t(clau) : "";
+}
 
 const OBERTURA = "08:00";
 const TANCAMENT = "22:00";
@@ -69,17 +77,17 @@ export function diesAFinestres(dies: DiaHorari[]): FinestraDto[] {
 export function validaDies(dies: DiaHorari[]): string {
   const actius = dies.filter((dia) => dia.actiu);
   if (actius.length === 0) {
-    return "Cal almenys un dia amb horari.";
+    return t("disponibilitat.calDia");
   }
   if (actius.some((dia) => dia.start >= dia.end)) {
-    return "L’hora d’inici ha de ser anterior a la de fi.";
+    return t("disponibilitat.iniciAbansFi");
   }
   return "";
 }
 
 export function resumFinestres(windows: FinestraDto[] | null | undefined): string {
   if (!windows?.length) {
-    return "Sense horari";
+    return t("disponibilitat.senseHorari");
   }
   const ambEtiqueta = windows
     .map((finestra) => {
@@ -89,7 +97,7 @@ export function resumFinestres(windows: FinestraDto[] | null | undefined): strin
     .filter((item) => item.etiqueta);
   const franges = new Set(ambEtiqueta.map((item) => item.franja));
   if (windows.length === 7 && franges.size === 1) {
-    return `Tots els dies ${[...franges][0]}`;
+    return t("disponibilitat.totsElsDies", { franja: [...franges][0] });
   }
   if (franges.size === 1) {
     return `${uneixNoms(ambEtiqueta.map((item) => item.etiqueta))} ${[...franges][0]}`;
@@ -101,10 +109,7 @@ function uneixNoms(noms: string[]): string {
   if (noms.length <= 1) {
     return noms[0] ?? "";
   }
-  if (noms.length === 2) {
-    return `${noms[0]} i ${noms[1]}`;
-  }
-  return `${noms.slice(0, -1).join(", ")} i ${noms[noms.length - 1]}`;
+  return new Intl.ListFormat(etiquetaLocale.value, { style: "long", type: "conjunction" }).format(noms);
 }
 
 export const PIXELS_PER_HORA = 88;

@@ -24,6 +24,7 @@ from app.api.avisos import router as avisos_router
 from app.api.entity import router as entity_router
 from app.api.health import router as health_router
 from app.api.invitations import router as invitations_router
+from app.api.problems import ApiProblem, handle_problem
 from app.api.push import router as push_router
 from app.api.recovery import router as recovery_router
 from app.api.register import router as register_router
@@ -72,6 +73,7 @@ def create_app(
         redoc_url="/redoc" if documentacio else None,
         openapi_url="/openapi.json" if documentacio else None,
     )
+    application.add_exception_handler(ApiProblem, handle_problem)
     application.state.session_factory = session_factory
     application.state.enable_maintenance = enable_maintenance
     application.state.push_config = vapid_config_from_env()

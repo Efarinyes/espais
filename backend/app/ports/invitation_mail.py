@@ -11,6 +11,7 @@ class InvitationMessage:
     to_email: str
     entity_name: str
     token: str
+    locale: str = "ca"
 
 
 class InvitationMailer(Protocol):

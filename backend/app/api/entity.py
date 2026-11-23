@@ -3,15 +3,22 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends
 from pydantic import BaseModel
 
 from app.api.deps import IdentityHttp, get_identity_http, require_session
-from app.domain.errors import ForbiddenError, InvalidPaletteError, SessionNotFoundError
+from app.api.problems import problem
+from app.domain.errors import (
+    ForbiddenError,
+    InvalidLocaleError,
+    InvalidPaletteError,
+    SessionNotFoundError,
+)
 from app.usecases.list_entity_coordinators import (
     ListEntityCoordinatorsQuery,
 )
 from app.usecases.resolve_session import SessionView
+from app.usecases.update_entity_locale import UpdateEntityLocaleCommand
 from app.usecases.update_entity_palette import UpdateEntityPaletteCommand
 
 router = APIRouter()
@@ -23,6 +30,14 @@ class UpdatePaletteRequest(BaseModel):
 
 class PaletteResponse(BaseModel):
     palette: str
+
+
+class UpdateLocaleRequest(BaseModel):
+    locale: str
+
+
+class LocaleResponse(BaseModel):
+    locale: str
 
 
 class CoordinatorResponse(BaseModel):
@@ -40,9 +55,9 @@ def list_entity_coordinators(
             ListEntityCoordinatorsQuery(entity_id=view.entity_id, actor_role=view.role)
         )
     except ForbiddenError as exc:
-        raise HTTPException(status_code=403, detail=str(exc)) from None
+        raise problem(403, exc) from None
     except SessionNotFoundError:
-        raise HTTPException(status_code=401, detail="sessió invàlida") from None
+        raise problem(401, "session.invalid") from None
     return [CoordinatorResponse(id=item.id, name=item.name) for item in items]
 
 
@@ -61,9 +76,32 @@ def update_entity_palette(
             )
         )
     except ForbiddenError as exc:
-        raise HTTPException(status_code=403, detail=str(exc)) from None
+        raise problem(403, exc) from None
     except InvalidPaletteError as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from None
+        raise problem(400, exc) from None
     except SessionNotFoundError:
-        raise HTTPException(status_code=401, detail="sessió invàlida") from None
+        raise problem(401, "session.invalid") from None
     return PaletteResponse(palette=result.palette)
+
+
+@router.patch("/entitat/idioma", response_model=LocaleResponse)
+def update_entity_locale(
+    body: UpdateLocaleRequest,
+    view: Annotated[SessionView, Depends(require_session)],
+    identity: Annotated[IdentityHttp, Depends(get_identity_http)],
+) -> LocaleResponse:
+    try:
+        result = identity.update_locale.execute(
+            UpdateEntityLocaleCommand(
+                entity_id=view.entity_id,
+                actor_role=view.role,
+                locale=body.locale,
+            )
+        )
+    except ForbiddenError as exc:
+        raise problem(403, exc) from None
+    except InvalidLocaleError as exc:
+        raise problem(400, exc) from None
+    except SessionNotFoundError:
+        raise problem(401, "session.invalid") from None
+    return LocaleResponse(locale=result.locale)

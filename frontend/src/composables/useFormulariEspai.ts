@@ -1,5 +1,6 @@
 import { reactive, ref, type Ref } from "vue";
 
+import { t } from "../i18n";
 import { diesPerDefecte, validaDies, type DiaHorari } from "../disponibilitat";
 
 export type CampsFormulariEspai = {
@@ -43,10 +44,10 @@ export function useFormulariEspai(ambActiu = false) {
   });
 
   function valida(): boolean {
-    errorsCamp.name = camps.name.trim() ? "" : "El nom de l’espai és obligatori.";
+    errorsCamp.name = camps.name.trim() ? "" : t("espais.error.nomObligatori");
     const n = Number(camps.capacity);
     errorsCamp.capacity =
-      Number.isInteger(n) && n >= 1 ? "" : "L’aforament ha de ser un enter positiu.";
+      Number.isInteger(n) && n >= 1 ? "" : t("espais.error.aforament");
     errorsCamp.windows = validaDies(dies.value);
     return !errorsCamp.name && !errorsCamp.capacity && !errorsCamp.windows;
   }

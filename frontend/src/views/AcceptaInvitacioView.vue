@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useAcceptaInvitacio } from "../composables/useAcceptaInvitacio";
+import { t } from "../i18n";
 
 const { preview, carregant, errorCarrega, camps, errorsCamp, errorGlobal, enviant, enviar } =
   useAcceptaInvitacio();
@@ -7,16 +8,16 @@ const { preview, carregant, errorCarrega, camps, errorsCamp, errorGlobal, envian
 
 <template>
   <main class="mx-auto w-full max-w-md px-4 py-6">
-    <div v-if="carregant" class="mt-6" role="status">Carregant invitació…</div>
+    <div v-if="carregant" class="mt-6" role="status">{{ t("invitacio.carregant") }}</div>
 
     <div v-else-if="errorCarrega" class="alert alert-error mt-6" role="alert">
       <span>{{ errorCarrega }}</span>
     </div>
 
     <template v-else-if="preview">
-      <h1 class="titol-pantalla">T’han convidat</h1>
+      <h1 class="titol-pantalla">{{ t("invitacio.titol") }}</h1>
       <p class="mt-2 text-base-content/80">
-        Crea el compte de coordinador a {{ preview.entity_name }} amb l’email {{ preview.email }}.
+        {{ t("invitacio.descripcio", { entitat: preview.entity_name, email: preview.email }) }}
       </p>
 
       <div v-if="errorGlobal" class="alert alert-error mt-6" role="alert">
@@ -25,7 +26,7 @@ const { preview, carregant, errorCarrega, camps, errorsCamp, errorGlobal, envian
 
       <form class="mt-6 space-y-4" @submit.prevent="enviar">
         <fieldset class="fieldset">
-          <label class="label" for="name">El teu nom</label>
+          <label class="label" for="name">{{ t("invitacio.nom") }}</label>
           <input
             id="name"
             v-model="camps.name"
@@ -39,7 +40,7 @@ const { preview, carregant, errorCarrega, camps, errorsCamp, errorGlobal, envian
           <p v-if="errorsCamp.name" id="name-error" class="text-error" role="alert">{{ errorsCamp.name }}</p>
         </fieldset>
         <fieldset class="fieldset">
-          <label class="label" for="password">Contrasenya</label>
+          <label class="label" for="password">{{ t("camp.contrasenya") }}</label>
           <input
             id="password"
             v-model="camps.password"
@@ -55,7 +56,7 @@ const { preview, carregant, errorCarrega, camps, errorsCamp, errorGlobal, envian
           <p v-if="errorsCamp.password" id="password-error" class="text-error" role="alert">{{ errorsCamp.password }}</p>
         </fieldset>
         <button class="btn btn-primary min-h-11 w-full" type="submit" :disabled="enviant">
-          {{ enviant ? "Acceptant…" : "Acceptar i entrar" }}
+          {{ enviant ? t("invitacio.acceptant") : t("invitacio.accepta") }}
         </button>
       </form>
     </template>

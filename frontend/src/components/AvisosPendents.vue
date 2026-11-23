@@ -2,6 +2,7 @@
 import { computed } from "vue";
 import { RouterLink, useRoute } from "vue-router";
 
+import { tp, t } from "../i18n";
 import { useAvisosStore } from "../stores/avisos";
 import { useSessioStore } from "../stores/sessio";
 
@@ -12,11 +13,7 @@ const route = useRoute();
 const visible = computed(
   () => sessio.role === "coordinator" && avisos.noLlegits > 0 && route.name !== "avisos",
 );
-const text = computed(() =>
-  avisos.noLlegits === 1
-    ? "Tens 1 avís nou: una reserva teva s’ha modificat o anul·lat."
-    : `Tens ${avisos.noLlegits} avisos nous: reserves teves s’han modificat o anul·lat.`,
-);
+const text = computed(() => tp("avisos.pendents", avisos.noLlegits));
 </script>
 
 <template>
@@ -28,6 +25,6 @@ const text = computed(() =>
     data-avisos-pendents
   >
     <span class="font-medium">{{ text }}</span>
-    <span class="btn btn-sm shrink-0">Obre els avisos</span>
+    <span class="btn btn-sm shrink-0">{{ t("avisos.obreAvisos") }}</span>
   </RouterLink>
 </template>

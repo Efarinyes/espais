@@ -7,6 +7,7 @@ from datetime import datetime, timedelta
 from enum import StrEnum
 from uuid import UUID
 
+from app.domain.locale import DEFAULT_LOCALE, locale_or_default
 from app.domain.reservation import MADRID, as_utc
 
 ARCHIVED_NOTIFICATION_RETENTION = timedelta(weeks=3)
@@ -29,6 +30,8 @@ class NotificationPayload:
     new_ends_at: str | None = None
     changes: tuple[str, ...] = ()
     space_id: str | None = None
+    # Idioma de l’entitat quan es va generar l’avís; governa el correu i el push (ADR 0028).
+    locale: str = DEFAULT_LOCALE
 
 
 @dataclass(frozen=True)
@@ -83,6 +86,7 @@ def payload_as_dict(payload: NotificationPayload) -> dict[str, object]:
         "new_ends_at": payload.new_ends_at,
         "changes": list(payload.changes),
         "space_id": payload.space_id,
+        "locale": payload.locale,
     }
 
 
@@ -108,4 +112,5 @@ def payload_from_dict(raw: dict[str, object]) -> NotificationPayload:
         new_ends_at=str(new_ends) if isinstance(new_ends, str) and new_ends.strip() else None,
         changes=changes,
         space_id=str(space_id) if isinstance(space_id, str) and space_id.strip() else None,
+        locale=locale_or_default(raw.get("locale")),
     )

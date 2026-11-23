@@ -1,6 +1,7 @@
 import { computed, ref, type Ref } from "vue";
 
-import { avisPrevisioAforament, ERROR_PERSONES_PREVISTES, parseCompteAssistencia } from "../calendari";
+import { avisPrevisioAforament, errorPersonesPrevistes, parseCompteAssistencia } from "../calendari";
+import { t } from "../i18n";
 import { ApiError } from "../services/http";
 import { requireReservesApi, type ReservaDto } from "../services/reserves";
 import { useSessioStore } from "../stores/sessio";
@@ -53,7 +54,7 @@ export function useAssistenciaReserva(deps: AssistenciaReservaDeps) {
     }
     const n = parseCompteAssistencia(campAssistencia.value);
     if (n == null) {
-      deps.errorDetall.value = ERROR_PERSONES_PREVISTES;
+      deps.errorDetall.value = errorPersonesPrevistes();
       deps.okDetall.value = "";
       return null;
     }
@@ -72,11 +73,11 @@ export function useAssistenciaReserva(deps: AssistenciaReservaDeps) {
       return actualitzada;
     } catch (err) {
       if (err instanceof ApiError && err.status === 403) {
-        deps.errorDetall.value = "Només qui ha fet la reserva en pot canviar les persones previstes.";
+        deps.errorDetall.value = t("personesPrevistes.nomesAutor");
       } else if (err instanceof ApiError) {
         deps.errorDetall.value = err.message;
       } else {
-        deps.errorDetall.value = "No s’han pogut desar les persones previstes.";
+        deps.errorDetall.value = t("personesPrevistes.errorDesar");
       }
       return null;
     } finally {

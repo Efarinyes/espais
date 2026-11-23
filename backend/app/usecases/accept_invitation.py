@@ -41,7 +41,10 @@ class AcceptInvitation:
     def execute(self, command: AcceptInvitationCommand) -> AcceptInvitationResult:
         name = command.name.strip()
         if not name:
-            raise InvalidRegistrationError("el nom del coordinador és obligatori")
+            raise InvalidRegistrationError(
+                "el nom del coordinador és obligatori",
+                code="registration.coordinator_name_required",
+            )
         require_valid_password(command.password)
 
         invitation = require_pending(

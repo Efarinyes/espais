@@ -52,19 +52,29 @@ def validate_push_subscription(
     allowed_host_suffixes: tuple[str, ...] = DEFAULT_PUSH_HOST_SUFFIXES,
 ) -> None:
     if not endpoint or len(endpoint) > MAX_ENDPOINT_LENGTH:
-        raise InvalidPushSubscriptionError("l’endpoint de la subscripció no és vàlid")
+        raise InvalidPushSubscriptionError(
+            "l’endpoint de la subscripció no és vàlid", code="push.endpoint_invalid"
+        )
     parts = urlsplit(endpoint)
     host = (parts.hostname or "").lower()
     if parts.scheme != "https" or not host or parts.username or parts.password:
-        raise InvalidPushSubscriptionError("l’endpoint ha de ser una adreça https")
+        raise InvalidPushSubscriptionError(
+            "l’endpoint ha de ser una adreça https", code="push.endpoint_https"
+        )
     try:
         ipaddress.ip_address(host)
     except ValueError:
         pass
     else:
-        raise InvalidPushSubscriptionError("l’endpoint no pot ser una adreça IP")
+        raise InvalidPushSubscriptionError(
+            "l’endpoint no pot ser una adreça IP", code="push.endpoint_ip"
+        )
     if not _host_allowed(host, allowed_host_suffixes):
-        raise InvalidPushSubscriptionError("l’endpoint no és d’un servei de push admès")
+        raise InvalidPushSubscriptionError(
+            "l’endpoint no és d’un servei de push admès", code="push.endpoint_service"
+        )
     for key in (p256dh, auth):
         if not key or len(key) > MAX_KEY_LENGTH:
-            raise InvalidPushSubscriptionError("les claus de la subscripció no són vàlides")
+            raise InvalidPushSubscriptionError(
+                "les claus de la subscripció no són vàlides", code="push.keys_invalid"
+            )

@@ -3,6 +3,7 @@ import "temporal-polyfill/global";
 
 import { DURADA_PER_DEFECTE_MINUTS, valorRangAIso } from "../calendari";
 import { clicDinsFinestra, diaObert, diesOberts, weekdayDelModel, type FinestraDto } from "../disponibilitat";
+import { t } from "../i18n";
 import { ApiError } from "../services/http";
 import { requireReservesApi, type ReservaDto } from "../services/reserves";
 import { useSessioStore } from "../stores/sessio";
@@ -75,7 +76,7 @@ export function useReprogramacioReserva(deps: ReprogramacioReservaDeps) {
     }
     const reserva = deps.reservesCarregades.value.find((item) => item.id === reservaId);
     if (!reserva || !potMoureReserva(reserva)) {
-      deps.mostrarError("No pots reprogramar aquesta reserva.");
+      deps.mostrarError(t("reserva.error.noPotsReprogramar"));
       return null;
     }
     const start = Temporal.Instant.from(valorRangAIso(inici)).toZonedDateTimeISO("Europe/Madrid");
@@ -83,11 +84,11 @@ export function useReprogramacioReserva(deps: ReprogramacioReservaDeps) {
     const durada = Math.round(Number(end.epochMilliseconds - start.epochMilliseconds) / 60_000);
     const windows = deps.finestresDe(reserva.space_id);
     if (!diaObert(windows, weekdayDelModel(start))) {
-      deps.mostrarError("Aquest dia no és accessible.");
+      deps.mostrarError(t("reserva.error.diaNoAccessible"));
       return null;
     }
     if (!clicDinsFinestra(windows, start, durada)) {
-      deps.mostrarError("Aquesta hora queda fora de l’horari de l’espai.");
+      deps.mostrarError(t("reserva.error.foraHorari"));
       return null;
     }
     const startsAt = start.toInstant().toString();
@@ -109,16 +110,16 @@ export function useReprogramacioReserva(deps: ReprogramacioReservaDeps) {
       );
       deps.tancarModal();
       if (esResponsable.value) {
-        deps.mostrarOkReprogramacio("S’ha canviat l’horari. S’ha avisat el coordinador.");
+        deps.mostrarOkReprogramacio(t("reserva.ok.reprogramada"));
       }
       return moguda;
     } catch (err) {
       if (err instanceof ApiError && err.status === 409) {
-        deps.mostrarError("Aquest interval ja està ocupat.");
+        deps.mostrarError(t("reserva.error.intervalOcupat"));
       } else if (err instanceof ApiError) {
-        deps.mostrarError(err.message || "No pots reprogramar aquesta reserva.");
+        deps.mostrarError(err.message || t("reserva.error.noPotsReprogramar"));
       } else {
-        deps.mostrarError("No s’ha pogut reprogramar la reserva.");
+        deps.mostrarError(t("reserva.error.reprogramar"));
       }
       return null;
     } finally {
@@ -133,7 +134,7 @@ export function useReprogramacioReserva(deps: ReprogramacioReservaDeps) {
     }
     const [hour, minute] = horaHorari.value.split(":").map(Number);
     if (!Number.isInteger(hour) || !Number.isInteger(minute)) {
-      deps.mostrarError("L’hora no és vàlida.");
+      deps.mostrarError(t("calendari.horaNoValida"));
       return null;
     }
     const inici = Temporal.PlainDate.from(diaHorari.value).toZonedDateTime({

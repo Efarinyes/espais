@@ -57,7 +57,10 @@ class RecordAttendance:
         if reservation is None:
             raise ReservationNotFoundError()
         if reservation.status == ReservationStatus.CANCELLED:
-            raise InvalidAttendanceError("no es pot registrar assistència d’una reserva anul·lada")
+            raise InvalidAttendanceError(
+                "no es poden indicar les persones previstes d’una reserva anul·lada",
+                code="attendance.cancelled",
+            )
         exigir_recurs_propi(
             command.actor_role,
             Accio.REGISTRAR_ASSISTENCIA,

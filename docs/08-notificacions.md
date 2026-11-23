@@ -43,6 +43,10 @@ La recuperació de compte té un tercer port. L’enllaç usa `ESPAIS_DOMAIN` i 
 
 El coordinador és qui avisa els participants; l’app no té la llista.
 
+## Idioma
+
+El correu, l’avís in-app i el Web Push es redacten amb l’idioma de l’entitat (ADR [0028](adr/0028-internacionalitzacio-idioma-per-entitat.md)). La càrrega de la notificació en guarda el `locale` en crear-la i no canvia si l’entitat canvia d’idioma després; el Web Push porta `lang`. Les dates es redacten segons l’idioma. Els noms d’espai, coordinador i el motiu s’escriuen tal com els ha posat la persona.
+
 ## Fallades
 
 - Si el correu o el push fallen, l’avís in-app **igualment es persisteix**. Reintent de correu (cua simple o flag `email_sent_at`). No revertir l’anul·lació perquè hagi fallat SMTP.

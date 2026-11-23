@@ -12,6 +12,7 @@ from app.domain.authorization import Accio, exigir_rol
 from app.domain.errors import DuplicateEmailError, InvalidRegistrationError
 from app.domain.identity import MembershipRole
 from app.domain.invitation import Invitation
+from app.domain.locale import DEFAULT_LOCALE
 from app.ports.identity import (
     Clock,
     IdentityUnitOfWork,
@@ -67,7 +68,9 @@ class InviteCoordinator:
 
         email = command.email.strip().lower()
         if not email:
-            raise InvalidRegistrationError("l’email és obligatori")
+            raise InvalidRegistrationError(
+                "l’email és obligatori", code="registration.email_required"
+            )
 
         if self._uow.users.get_by_email(email) is not None:
             raise DuplicateEmailError(email)
@@ -93,11 +96,14 @@ class InviteCoordinator:
 
         entity = self._uow.entities.get_by_id(command.entity_id)
         entity_name = entity.name if entity is not None else "Espais"
+        locale = entity.locale if entity is not None else DEFAULT_LOCALE
         delivery: Delivery = "unavailable"
         if self._mailer.configured():
             try:
                 self._mailer.send(
-                    InvitationMessage(to_email=email, entity_name=entity_name, token=token)
+                    InvitationMessage(
+                        to_email=email, entity_name=entity_name, token=token, locale=locale
+                    )
                 )
                 delivery = "sent"
             except Exception as exc:  # noqa: BLE001

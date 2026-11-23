@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 
+import { t } from "../../i18n";
 import type { ReservaDto } from "../../services/reserves";
 import { diaMadrid, horariMadrid } from "../../utils/formatData";
 
@@ -21,10 +22,10 @@ function anulada(reserva: ReservaDto): boolean {
 
 function etiquetaEstat(status: string): string {
   if (status === "cancelled") {
-    return "Anul·lada";
+    return t("analisi.periode.anullada");
   }
   if (status === "confirmed") {
-    return "Confirmada";
+    return t("analisi.periode.confirmada");
   }
   return status;
 }
@@ -38,18 +39,18 @@ function classeEstat(reserva: ReservaDto): string {
 
 <template>
   <section class="mt-10" aria-labelledby="llista-periode">
-    <h2 id="llista-periode" class="text-lg font-semibold">Reserves del període</h2>
+    <h2 id="llista-periode" class="text-lg font-semibold">{{ t("analisi.periode.titol") }}</h2>
     <table class="mt-2 w-full text-start" data-reserves-periode>
       <caption class="sr-only">
-        Reserves del període, per ordre cronològic
+        {{ t("analisi.periode.caption") }}
       </caption>
       <thead class="sr-only sm:not-sr-only">
         <tr class="border-b border-base-content/20 text-sm text-base-content/70">
-          <th scope="col" class="py-2 pe-3 text-start font-medium">Dia</th>
-          <th scope="col" class="hidden py-2 pe-3 text-start font-medium sm:table-cell">Horari</th>
-          <th scope="col" class="py-2 pe-3 text-start font-medium">Espai</th>
-          <th scope="col" class="hidden py-2 pe-3 text-start font-medium sm:table-cell">Coordinador</th>
-          <th scope="col" class="hidden py-2 pe-3 text-start font-medium sm:table-cell">Estat</th>
+          <th scope="col" class="py-2 pe-3 text-start font-medium">{{ t("analisi.periode.dia") }}</th>
+          <th scope="col" class="hidden py-2 pe-3 text-start font-medium sm:table-cell">{{ t("analisi.periode.horari") }}</th>
+          <th scope="col" class="py-2 pe-3 text-start font-medium">{{ t("analisi.periode.espai") }}</th>
+          <th scope="col" class="hidden py-2 pe-3 text-start font-medium sm:table-cell">{{ t("analisi.periode.coordinador") }}</th>
+          <th scope="col" class="hidden py-2 pe-3 text-start font-medium sm:table-cell">{{ t("analisi.periode.estat") }}</th>
         </tr>
       </thead>
       <tbody>

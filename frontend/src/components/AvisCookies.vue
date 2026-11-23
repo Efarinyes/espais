@@ -2,6 +2,7 @@
 import { RouterLink } from "vue-router";
 
 import { useAvisCookies } from "../composables/useAvisCookies";
+import { t } from "../i18n";
 
 const { visible, tancar } = useAvisCookies();
 </script>
@@ -16,17 +17,16 @@ const { visible, tancar } = useAvisCookies();
   >
     <div class="mx-auto flex w-full max-w-5xl flex-col gap-4 md:flex-row md:items-end md:justify-between">
       <div class="min-w-0">
-        <h2 id="nota-funcio-titol" class="text-base font-semibold">Cookies</h2>
+        <h2 id="nota-funcio-titol" class="text-base font-semibold">{{ t("comu.cookies.titol") }}</h2>
         <p class="mt-1 text-sm leading-snug">
-          Espais només desa al navegador el que cal perquè l’aplicació funcioni: el mode clar o fosc, la sessió si
-          entres, i una còpia dels fitxers de l’aplicació. No mesurem visites ni fem servir cookies de tercers.
+          {{ t("comu.cookies.text") }}
         </p>
       </div>
       <div class="flex w-full shrink-0 flex-col gap-2 sm:flex-row md:w-auto">
         <RouterLink class="btn btn-outline min-h-11 w-full md:w-auto" to="/politica-de-cookies">
-          Política de cookies
+          {{ t("comu.politicaCookies") }}
         </RouterLink>
-        <button class="btn btn-primary min-h-11 w-full md:w-auto" type="button" @click="tancar">Tanca l’avís</button>
+        <button class="btn btn-primary min-h-11 w-full md:w-auto" type="button" @click="tancar">{{ t("comu.cookies.tancaAvis") }}</button>
       </div>
     </div>
   </section>

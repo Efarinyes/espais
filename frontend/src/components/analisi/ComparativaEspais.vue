@@ -8,6 +8,7 @@ import {
   percentatgeOcupacio,
   senseHoresDisponibles,
 } from "../../analisi";
+import { t, tp } from "../../i18n";
 import type { EspaiUsDto } from "../../services/analisi";
 
 const props = defineProps<{
@@ -26,12 +27,15 @@ function ample(espai: EspaiUsDto): string {
 function resumMobil(espai: EspaiUsDto): string {
   const parts = [
     senseHoresDisponibles(espai.available_hours)
-      ? "Sense horari disponible"
-      : `${horesEtiqueta(espai.reserved_hours)} de ${horesEtiqueta(espai.available_hours)}`,
-    `${espai.confirmed_count} ${espai.confirmed_count === 1 ? "reserva" : "reserves"}`,
+      ? t("analisi.senseHorari")
+      : t("analisi.horesDe", {
+          reservades: horesEtiqueta(espai.reserved_hours),
+          disponibles: horesEtiqueta(espai.available_hours),
+        }),
+    tp("analisi.reservesN", espai.confirmed_count),
   ];
   if (espai.cancelled_count > 0) {
-    parts.push(`${espai.cancelled_count} ${espai.cancelled_count === 1 ? "anul·lada" : "anul·lades"}`);
+    parts.push(tp("analisi.anullades", espai.cancelled_count));
   }
   return parts.join(" · ");
 }
@@ -40,22 +44,22 @@ function resumMobil(espai: EspaiUsDto): string {
 <template>
   <section class="mt-10" aria-labelledby="per-espai">
     <div class="flex flex-wrap items-baseline justify-between gap-x-4">
-      <h2 id="per-espai" class="text-lg font-semibold">Ocupació per espai</h2>
+      <h2 id="per-espai" class="text-lg font-semibold">{{ t("analisi.comparativa.titol") }}</h2>
       <a v-if="destacat" class="link min-h-11 content-center text-sm" href="#per-espai" data-treu-ressaltat>
-        Treu el ressaltat
+        {{ t("analisi.comparativa.treuRessaltat") }}
       </a>
     </div>
     <table class="mt-2 w-full text-start" data-comparativa>
       <caption class="sr-only">
-        Ocupació, hores i reserves de cada espai, del més al menys ocupat
+        {{ t("analisi.comparativa.caption") }}
       </caption>
       <thead class="sr-only sm:not-sr-only">
         <tr class="border-b border-base-content/20 text-sm text-base-content/70">
-          <th scope="col" class="py-2 pe-3 text-start font-medium">Espai</th>
-          <th scope="col" class="py-2 pe-3 text-start font-medium">Ocupació</th>
-          <th scope="col" class="hidden py-2 pe-3 text-end font-medium sm:table-cell">Hores</th>
-          <th scope="col" class="hidden py-2 pe-3 text-end font-medium sm:table-cell">Reserves</th>
-          <th scope="col" class="hidden py-2 text-end font-medium sm:table-cell">Anul·lades</th>
+          <th scope="col" class="py-2 pe-3 text-start font-medium">{{ t("analisi.comparativa.espai") }}</th>
+          <th scope="col" class="py-2 pe-3 text-start font-medium">{{ t("analisi.comparativa.ocupacio") }}</th>
+          <th scope="col" class="hidden py-2 pe-3 text-end font-medium sm:table-cell">{{ t("analisi.comparativa.hores") }}</th>
+          <th scope="col" class="hidden py-2 pe-3 text-end font-medium sm:table-cell">{{ t("analisi.comparativa.reserves") }}</th>
+          <th scope="col" class="hidden py-2 text-end font-medium sm:table-cell">{{ t("analisi.comparativa.anullades") }}</th>
         </tr>
       </thead>
       <tbody>
@@ -81,7 +85,7 @@ function resumMobil(espai: EspaiUsDto): string {
           </th>
           <td class="w-40 whitespace-nowrap py-3 pe-3 sm:w-64">
             <div v-if="senseHoresDisponibles(espai.available_hours)" class="text-base-content/70">
-              <span aria-hidden="true">—</span><span class="sr-only">Sense horari disponible</span>
+              <span aria-hidden="true">—</span><span class="sr-only">{{ t("analisi.senseHorari") }}</span>
             </div>
             <div v-else class="flex items-center gap-3">
               <div
@@ -105,7 +109,7 @@ function resumMobil(espai: EspaiUsDto): string {
           </td>
           <td class="hidden whitespace-nowrap py-3 pe-3 text-end tabular-nums sm:table-cell">
             {{ horesEtiqueta(espai.reserved_hours) }}
-            <span class="text-base-content/70">de {{ horesEtiqueta(espai.available_hours) }}</span>
+            <span class="text-base-content/70">{{ t("analisi.comparativa.horesDe", { hores: horesEtiqueta(espai.available_hours) }) }}</span>
           </td>
           <td class="hidden py-3 pe-3 text-end tabular-nums sm:table-cell">{{ espai.confirmed_count }}</td>
           <td class="hidden py-3 text-end tabular-nums sm:table-cell">{{ espai.cancelled_count }}</td>
