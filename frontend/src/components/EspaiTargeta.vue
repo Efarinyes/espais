@@ -4,7 +4,6 @@ import { RouterLink } from "vue-router";
 
 import { resumFinestres } from "../disponibilitat";
 import { t } from "../i18n";
-import { traduirEquipament } from "../i18n/equipament";
 import type { EspaiDto } from "../services/espais";
 
 const props = defineProps<{
@@ -14,7 +13,7 @@ const props = defineProps<{
   calendariGlobal?: boolean;
 }>();
 
-const equipament = computed(() => traduirEquipament(props.espai.equipment?.trim() ?? ""));
+const equipament = computed(() => props.espai.equipment?.trim() ?? "");
 const horari = computed(() => resumFinestres(props.espai.windows ?? []));
 const destiCalendari = computed(() => {
   if (!props.espai.active) {

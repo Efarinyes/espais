@@ -48,4 +48,4 @@ Es pot suggerir noms d’exemple segons tipologia («Pista 1», «Sala d’assai
 
 ## Equipament i idioma
 
-L’equipament es desa tal com l’escriu la persona. En mostrar-lo, els termes habituals es tradueixen a l’idioma de l’entitat amb un diccionari tancat (ADR [0028](adr/0028-internacionalitzacio-idioma-per-entitat.md)); els que no hi són es mostren sense canvis. El formulari d’edició mostra sempre el valor desat.
+L’equipament és contingut lliure del responsable: es desa i es mostra exactament com l’ha escrit, sense traducció, en qualsevol idioma de l’entitat (ADR [0028](adr/0028-internacionalitzacio-idioma-per-entitat.md)). Només l’etiqueta «Equipament» és de la interfície.

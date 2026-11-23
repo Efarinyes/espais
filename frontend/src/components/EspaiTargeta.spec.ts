@@ -40,16 +40,14 @@ function muntar(
 describe("EspaiTargeta", () => {
   afterEach(() => setIdioma("ca", { recordar: false }));
 
-  it("mostra l’equipament habitual en l’idioma de l’entitat", () => {
-    const equipment = "Peses, Bicicletes, Màquines Rem, Matalassos, Pissarra, Cavall de gimnàstica";
-    setIdioma("es", { recordar: false });
-    expect(muntar({ ...base, equipment }).text()).toContain(
-      "Equipamiento: Pesas, Bicicletas, Máquinas de remo, Colchonetas, Pizarra, Cavall de gimnàstica",
-    );
-    setIdioma("en", { recordar: false });
-    expect(muntar({ ...base, equipment }).text()).toContain(
-      "Equipment: Weights, Bikes, Rowing machines, Mats, Blackboard, Cavall de gimnàstica",
-    );
+  it("mostra l’equipament exactament com l’ha escrit la persona, en qualsevol idioma de la UI", () => {
+    const equipment = "Peses, Bicicletes, Màquines Rem, Matalassos, Pissarra";
+    const etiquetes = { ca: "Equipament", es: "Equipamiento", en: "Equipment" } as const;
+    for (const codi of ["ca", "es", "en"] as const) {
+      setIdioma(codi, { recordar: false });
+      const text = muntar({ ...base, equipment }).text();
+      expect(text).toContain(`${etiquetes[codi]}: ${equipment}`);
+    }
   });
 
   it("mostra l’equipament quan n’hi ha", () => {
