@@ -29,7 +29,7 @@ L’app només existia en català, amb els textos escampats pel frontend i pel b
 | aforament | aforo | capacity |
 | avís | aviso | notice |
 
-- **Dades dels usuaris no es tradueixen:** noms d’entitat, d’espai, de coordinador, equipament, motius d’anul·lació i tipologia es mostren tal com s’han escrit.
+- **Dades dels usuaris no es tradueixen**, amb una excepció: noms d’entitat, d’espai, de coordinador, motius d’anul·lació i tipologia es mostren tal com s’han escrit. **L’equipament** dels espais és text lliure, però els termes habituals («Peses», «Bicicletes», «Pissarra»…) es mostren en l’idioma de l’entitat amb un diccionari tancat i revisat (`frontend/src/i18n/equipament.ts`): no és traducció automàtica. Se separa per coma, punt i coma o salt de línia; un terme que no hi és, o ja és de l’idioma de destí, es mostra tal com s’ha escrit; el valor desat no es modifica. Afegir un terme és afegir una fila al diccionari amb les tres formes.
 
 ## Límits coneguts
 

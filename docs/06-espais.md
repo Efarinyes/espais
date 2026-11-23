@@ -45,3 +45,7 @@ Excepcions (festius, tancaments) són backlog; a v1 el responsable reprograma o 
 ## Plantilles de UI (opcional, no model)
 
 Es pot suggerir noms d’exemple segons tipologia («Pista 1», «Sala d’assaig») només com a placeholder del camp nom. En desar, és un string de l’entitat, no un `space_type_id` global.
+
+## Equipament i idioma
+
+L’equipament es desa tal com l’escriu la persona. En mostrar-lo, els termes habituals es tradueixen a l’idioma de l’entitat amb un diccionari tancat (ADR [0028](adr/0028-internacionalitzacio-idioma-per-entitat.md)); els que no hi són es mostren sense canvis. El formulari d’edició mostra sempre el valor desat.

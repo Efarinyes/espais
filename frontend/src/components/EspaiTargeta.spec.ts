@@ -1,9 +1,10 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { createMemoryHistory, createRouter } from "vue-router";
 import { mount } from "@vue/test-utils";
 
 import type { EspaiDto } from "../services/espais";
 import { finestresPerDefecte } from "../disponibilitat";
+import { setIdioma } from "../i18n";
 import EspaiTargeta from "./EspaiTargeta.vue";
 
 const base: EspaiDto = {
@@ -37,6 +38,20 @@ function muntar(
 }
 
 describe("EspaiTargeta", () => {
+  afterEach(() => setIdioma("ca", { recordar: false }));
+
+  it("mostra l’equipament habitual en l’idioma de l’entitat", () => {
+    const equipment = "Peses, Bicicletes, Màquines Rem, Matalassos, Pissarra, Cavall de gimnàstica";
+    setIdioma("es", { recordar: false });
+    expect(muntar({ ...base, equipment }).text()).toContain(
+      "Equipamiento: Pesas, Bicicletas, Máquinas de remo, Colchonetas, Pizarra, Cavall de gimnàstica",
+    );
+    setIdioma("en", { recordar: false });
+    expect(muntar({ ...base, equipment }).text()).toContain(
+      "Equipment: Weights, Bikes, Rowing machines, Mats, Blackboard, Cavall de gimnàstica",
+    );
+  });
+
   it("mostra l’equipament quan n’hi ha", () => {
     const wrapper = muntar({ ...base, equipment: "piano, llums" });
     expect(wrapper.text()).toContain("Sala Pau Casals");
