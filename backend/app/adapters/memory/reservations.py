@@ -172,6 +172,9 @@ class InMemoryReservationUnitOfWork:
         self.attendance = InMemoryAttendanceRepository(self)
         self.notifications = InMemoryNotificationRepository(self)
 
+    def begin_immediate(self) -> None:
+        return None
+
     def commit(self) -> None:
         self._committed_spaces = list(self._working_spaces)
         self._committed_reservations = list(self._working_reservations)

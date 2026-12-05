@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
+import { RouterLink } from "vue-router";
 
 import AvisCookies from "../components/AvisCookies.vue";
 import { useHeroFons } from "../composables/useHeroFons";
@@ -7,36 +8,57 @@ import { t } from "../i18n";
 
 const { heros, index, pausat, reduccio, togglePausa } = useHeroFons();
 
+const rols = computed(() => [
+  {
+    titol: t("landing.rolResponsable.titol"),
+    text: t("landing.rolResponsable.text"),
+  },
+  {
+    titol: t("landing.rolCoordinador.titol"),
+    text: t("landing.rolCoordinador.text"),
+  },
+]);
+
+const tambe = computed(() => [
+  "landing.tambe.idioma",
+  "landing.tambe.gratuit",
+  "landing.tambe.public",
+  "landing.tambe.previstes",
+] as const);
+
 const passes = computed(() => [
   {
     titol: t("landing.pas1.titol"),
     text: t("landing.pas1.text"),
     imatge: "/landing/espais.png",
     alt: t("landing.pas1.alt"),
+    pendent: false,
   },
   {
     titol: t("landing.pas2.titol"),
     text: t("landing.pas2.text"),
     imatge: "/landing/calendari.png",
     alt: t("landing.pas2.alt"),
+    pendent: false,
   },
   {
     titol: t("landing.pas3.titol"),
     text: t("landing.pas3.text"),
     imatge: "/landing/avisos.png",
     alt: t("landing.pas3.alt"),
+    pendent: false,
   },
   {
     titol: t("landing.pas4.titol"),
     text: t("landing.pas4.text"),
-    imatge: "",
-    alt: "",
+    imatge: "/landing/analisi.png",
+    alt: t("landing.pas4.alt"),
   },
 ]);
 </script>
 
 <template>
-  <main class="w-full">
+  <main class="w-full overflow-x-hidden">
     <section
       class="landing-hero relative flex overflow-hidden md:min-h-[85vh] md:items-center"
       aria-labelledby="hero-titol"
@@ -61,14 +83,45 @@ const passes = computed(() => [
         <p class="mt-6 max-w-3xl text-lg leading-snug text-white md:text-2xl">
           {{ t("landing.heroText") }}
         </p>
+        <div class="mt-8 flex w-full flex-col gap-2 sm:flex-row sm:flex-wrap">
+          <RouterLink
+            to="/registre"
+            class="btn min-h-11 w-full border-0 bg-white text-[#202A2E] hover:bg-white/90 sm:w-auto"
+          >
+            {{ t("comu.registra") }}
+          </RouterLink>
+          <RouterLink
+            to="/iniciar-sessio"
+            class="btn btn-ghost min-h-11 w-full text-white hover:bg-white/10 sm:w-auto"
+          >
+            {{ t("comu.inicia") }}
+          </RouterLink>
+        </div>
         <button
           v-if="!reduccio"
-          class="btn btn-ghost z-10 mt-8 min-h-11 self-start text-white"
+          class="btn btn-ghost z-10 mt-4 min-h-11 self-start text-white"
           type="button"
           @click="togglePausa"
         >
           {{ pausat ? t("landing.reprenFons") : t("landing.aturaFons") }}
         </button>
+      </div>
+    </section>
+
+    <section class="mx-auto w-full max-w-5xl px-4 py-16" aria-labelledby="rols-titol">
+      <h2 id="rols-titol" class="text-3xl font-semibold md:text-4xl">{{ t("landing.rolsTitol") }}</h2>
+      <p class="mt-3 max-w-2xl text-lg text-base-content/80">
+        {{ t("landing.rolsText") }}
+      </p>
+      <div class="mt-10 grid gap-6 md:grid-cols-2">
+        <article
+          v-for="rol in rols"
+          :key="rol.titol"
+          class="rounded-box border border-base-300 bg-base-100 p-6 shadow-sm"
+        >
+          <h3 class="text-2xl font-semibold">{{ rol.titol }}</h3>
+          <p class="mt-3 text-lg text-base-content/80">{{ rol.text }}</p>
+        </article>
       </div>
     </section>
 
@@ -90,33 +143,35 @@ const passes = computed(() => [
           <figure :class="i % 2 === 1 ? 'md:order-1' : ''">
             <img
               v-if="pas.imatge"
-              class="h-72 w-full rounded-box border border-base-300 bg-base-100 object-cover object-top shadow-sm md:h-auto md:object-contain"
+              class="w-full rounded-box border border-base-300 bg-base-100 object-contain shadow-sm"
               :src="pas.imatge"
               :alt="pas.alt"
               width="960"
               height="640"
+              loading="lazy"
             />
-            <div
-              v-else
-              class="rounded-box border border-base-300 bg-base-100 p-6 shadow-sm"
-              aria-hidden="true"
-            >
-              <p class="text-sm font-semibold">{{ t("landing.exemple.salaGran") }}</p>
-              <div class="mt-2 h-3 w-full rounded bg-base-200">
-                <div class="h-3 w-3/4 rounded bg-primary"></div>
-              </div>
-              <p class="mt-4 text-sm font-semibold">{{ t("landing.exemple.salaAssaig") }}</p>
-              <div class="mt-2 h-3 w-full rounded bg-base-200">
-                <div class="h-3 w-1/2 rounded bg-secondary"></div>
-              </div>
-              <p class="mt-4 text-sm font-semibold">{{ t("landing.exemple.taller") }}</p>
-              <div class="mt-2 h-3 w-full rounded bg-base-200">
-                <div class="h-3 w-1/5 rounded bg-accent"></div>
-              </div>
-            </div>
           </figure>
         </li>
       </ul>
+    </section>
+
+    <section class="mx-auto w-full max-w-5xl px-4 py-16" aria-labelledby="tambe-titol">
+      <h2 id="tambe-titol" class="text-3xl font-semibold md:text-4xl">{{ t("landing.tambeTitol") }}</h2>
+      <ul class="mt-6 space-y-3 text-lg text-base-content/80">
+        <li v-for="clau in tambe" :key="clau">{{ t(clau) }}</li>
+      </ul>
+    </section>
+
+    <section class="bg-base-100 py-16" aria-labelledby="tanca-titol">
+      <div class="mx-auto w-full max-w-5xl px-4 text-center">
+        <h2 id="tanca-titol" class="text-3xl font-semibold md:text-4xl">{{ t("landing.tancaTitol") }}</h2>
+        <p class="mx-auto mt-4 max-w-2xl text-lg text-base-content/80">
+          {{ t("landing.tancaText") }}
+        </p>
+        <RouterLink to="/registre" class="btn btn-primary mt-8 min-h-11">
+          {{ t("comu.registra") }}
+        </RouterLink>
+      </div>
     </section>
   </main>
   <AvisCookies />

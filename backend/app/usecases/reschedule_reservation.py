@@ -92,6 +92,8 @@ class RescheduleReservation:
         ends_at = as_utc(command.ends_at)
         validate_interval_order(starts_at, ends_at)
 
+        self._uow.begin_immediate()
+
         reservation = self._uow.reservations.get_by_id(command.entity_id, command.reservation_id)
         if reservation is None:
             raise ReservationNotFoundError()
@@ -138,6 +140,7 @@ class RescheduleReservation:
         )
         if es_responsable and not changes:
             # Sense canvi real no hi ha res a notificar ni res a posar sota control del responsable.
+            self._uow.rollback()
             return RescheduleReservationResult(
                 reservation=reservation,
                 notification=None,

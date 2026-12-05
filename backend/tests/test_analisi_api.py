@@ -67,10 +67,11 @@ def test_responsible_reads_usage_of_own_entity(sqlite_session_factory) -> None:
     assert body["reserved_hours"] == 1.0
     assert body["available_hours"] == 14.0
     assert body["occupancy_ratio"] == 1 / 14
-    assert body["average_attendance"] is None
-    assert body["unregistered_count"] == 1
     assert len(body["spaces"]) == 1
     assert body["spaces"][0]["space_name"] == "Sala 1"
+    for clau in ("average_attendance", "unregistered_count", "below_min_attendance"):
+        assert clau not in body
+        assert clau not in body["spaces"][0]
 
 
 def test_coordinator_cannot_read_analysis(sqlite_session_factory) -> None:

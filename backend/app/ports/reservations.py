@@ -54,6 +54,10 @@ class ReservationUnitOfWork(Protocol):
     attendance: AttendanceRepository
     notifications: NotificationRepository
 
+    def begin_immediate(self) -> None:
+        """Bloqueig d’escriptura SQLite abans de comprovar solapaments (crear/reprogramar)."""
+        ...
+
     def commit(self) -> None: ...
 
     def rollback(self) -> None: ...

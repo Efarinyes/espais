@@ -82,7 +82,7 @@ function muntar(dto?: SessioDto, api: EspaisApi = apiBuit) {
 }
 
 describe("IniciView", () => {
-  it("mostra el problema, la solució i com funciona sense CTAs d’accés", () => {
+  it("mostra la landing amb rols, passos i enllaços d’accés al cos", () => {
     const { wrapper } = muntar();
     expect(wrapper.text()).toContain("Qui té la sala, a quina hora, qui vindrà?");
     expect(wrapper.text()).toContain("Gestionar un col·lectiu és molt més que tenir un grup de xat");
@@ -90,14 +90,14 @@ describe("IniciView", () => {
     expect(wrapper.text()).not.toContain("gratuïta");
     expect(wrapper.text()).not.toContain("Sense cobrament");
     expect(wrapper.get("#com-funciona").text()).toBe("Com funciona");
+    expect(wrapper.text()).toContain("Dues feines, una entitat");
     expect(wrapper.text()).toContain("Defineix els espais");
     expect(wrapper.text()).toContain("Reserva al calendari");
     expect(wrapper.text()).toContain("Governa i avisa");
     expect(wrapper.text()).toContain("Mira les estadístiques de cada espai");
-    expect(wrapper.find("a[href='/registre']").exists()).toBe(false);
-    expect(wrapper.find("a[href='/iniciar-sessio']").exists()).toBe(false);
-    expect(wrapper.text()).not.toContain("Registra l’entitat");
-    expect(wrapper.text()).not.toContain("Inicia sessió");
+    expect(wrapper.text()).toContain("notificació del navegador");
+    expect(wrapper.find("a[href='/registre']").exists()).toBe(true);
+    expect(wrapper.find("a[href='/iniciar-sessio']").exists()).toBe(true);
     expect(wrapper.get(".landing-hero img").attributes("src")).toBe("/landing/hero.jpg");
     expect(wrapper.findAll(".landing-hero img")).toHaveLength(4);
     expect(wrapper.text()).toContain("Atura el fons");

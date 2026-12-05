@@ -28,7 +28,7 @@ L’única correcció de comportament al backend és que la resposta de `POST /r
 ## Conseqüències
 
 - Substitueix la part de l’ADR 0003 que presenta el compte com a **assistència** («Cal controlar assistència»). Continua vigent d’aquest ADR: estratègia `count` darrere d’un port, sense llistes incrustades a `Reservation` i sense taules nominatives «per si de cas».
-- Deute d’implementació (no ADR): `GET /analisi` encara calcula i retorna `average_attendance`, `unregistered_count` i `below_min_attendance`. Cap consumidor no els fa servir. S’han de retirar en una neteja posterior del backend; mentrestant no es poden presentar com a assistència.
+- Deute d’implementació tancat (no és un canvi d’aquesta decisió): `GET /analisi` ja no calcula ni retorna `average_attendance`, `unregistered_count` ni `below_min_attendance`. S’han retirat del cas d’ús `GetUsageSummary` i de la resposta HTTP. `attendance_count` de la reserva (persones previstes) es conserva.
 - L’aforament mínim (`min_attendance`) no té formulari a v1 i ja no es veu a Estadístiques. Si s’hi torna, cal tractar-lo com un llindar de previsió, no d’assistència.
 - Un control d’assistència real (llista nominativa, comptes, check-in) és backlog i demanaria un ADR nou i un rol nou.
 

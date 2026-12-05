@@ -5,7 +5,6 @@ from zoneinfo import ZoneInfo
 import pytest
 
 from app.adapters.memory.reservations import InMemoryReservationUnitOfWork
-from app.domain.attendance import COUNT_STRATEGY, AttendanceRecord
 from app.domain.errors import ForbiddenError
 from app.domain.identity import MembershipRole
 from app.domain.reservation import Reservation, ReservationStatus
@@ -68,17 +67,6 @@ def _reservation(
     )
 
 
-def _attendance(reservation_id: UUID, count: int, *, entity_id: UUID = ENTITY_A) -> AttendanceRecord:
-    return AttendanceRecord(
-        id=UUID(int=reservation_id.int + 1000),
-        entity_id=entity_id,
-        reservation_id=reservation_id,
-        strategy=COUNT_STRATEGY,
-        count=count,
-        recorded_at=datetime(2026, 9, 8, 12, tzinfo=MADRID),
-    )
-
-
 def _uow(*spaces: Space) -> InMemoryReservationUnitOfWork:
     uow = InMemoryReservationUnitOfWork()
     for space in spaces or (_space(),):
@@ -110,7 +98,6 @@ def test_does_not_include_other_entity_reservations() -> None:
     uow.reservations.add(
         _reservation(reservation_id=UUID(int=22), entity_id=ENTITY_B, space_id=SPACE_B)
     )
-    uow.attendance.save(_attendance(UUID(int=22), 99, entity_id=ENTITY_B))
     uow.commit()
 
     summary = GetUsageSummary(uow).execute(_query())
@@ -120,8 +107,6 @@ def test_does_not_include_other_entity_reservations() -> None:
     assert summary.available_hours == pytest.approx(14.0)
     assert summary.occupancy_ratio == pytest.approx(1 / 14)
     assert [row.space_id for row in summary.spaces] == [SPACE_A]
-    assert summary.average_attendance is None
-    assert summary.unregistered_count == 1
 
 
 def test_cancelled_counts_as_cancelled_not_occupancy() -> None:
@@ -141,38 +126,6 @@ def test_cancelled_counts_as_cancelled_not_occupancy() -> None:
     assert row.confirmed_count == 1
     assert row.cancelled_count == 1
     assert row.reserved_hours == pytest.approx(1.0)
-
-
-def test_average_attendance_ignores_unregistered() -> None:
-    uow = _uow(_space(min_attendance=8))
-    first = UUID(int=11)
-    second = UUID(int=12)
-    uow.reservations.add(_reservation(reservation_id=first, hour=10))
-    uow.reservations.add(_reservation(reservation_id=second, hour=12))
-    uow.attendance.save(_attendance(first, 10))
-    uow.commit()
-
-    summary = GetUsageSummary(uow).execute(_query())
-    assert summary.average_attendance == pytest.approx(10.0)
-    assert summary.unregistered_count == 1
-    assert summary.below_min_attendance is False
-    row = summary.spaces[0]
-    assert row.average_attendance == pytest.approx(10.0)
-    assert row.unregistered_count == 1
-    assert row.below_min_attendance is False
-
-
-def test_average_below_min_attendance_is_flagged() -> None:
-    uow = _uow(_space(min_attendance=8))
-    reservation_id = UUID(int=11)
-    uow.reservations.add(_reservation(reservation_id=reservation_id))
-    uow.attendance.save(_attendance(reservation_id, 3))
-    uow.commit()
-
-    summary = GetUsageSummary(uow).execute(_query())
-    assert summary.average_attendance == pytest.approx(3.0)
-    assert summary.below_min_attendance is True
-    assert summary.spaces[0].below_min_attendance is True
 
 
 def test_occupancy_uses_availability_windows() -> None:

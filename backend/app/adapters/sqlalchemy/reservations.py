@@ -322,6 +322,12 @@ class SqlAlchemyReservationUnitOfWork:
         self.attendance = SqlAlchemyAttendanceRepository(self._session)
         self.notifications = SqlAlchemyNotificationRepository(self._session)
 
+    def begin_immediate(self) -> None:
+        if self._session.in_transaction():
+            raise RuntimeError("begin_immediate ha d’anar abans de qualsevol consulta")
+        connection = self._session.connection()
+        connection.exec_driver_sql("BEGIN IMMEDIATE")
+
     def commit(self) -> None:
         self._session.commit()
 

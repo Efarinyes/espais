@@ -33,9 +33,6 @@ class SpaceUsageRow:
     reserved_hours: float
     available_hours: float
     occupancy_ratio: float
-    average_attendance: float | None
-    unregistered_count: int
-    below_min_attendance: bool
 
 
 @dataclass(frozen=True)
@@ -47,20 +44,7 @@ class UsageSummary:
     reserved_hours: float
     available_hours: float
     occupancy_ratio: float
-    average_attendance: float | None
-    unregistered_count: int
-    below_min_attendance: bool
     spaces: tuple[SpaceUsageRow, ...]
-
-
-def _mean(values: list[int]) -> float | None:
-    if not values:
-        return None
-    return sum(values) / len(values)
-
-
-def _below_min(average: float | None, min_attendance: int | None) -> bool:
-    return average is not None and min_attendance is not None and average < min_attendance
 
 
 class GetUsageSummary:
@@ -83,13 +67,8 @@ class GetUsageSummary:
             ends_at,
             query.space_id,
         )
-        records = self._uow.attendance.list_by_reservation_ids(
-            query.entity_id,
-            [reservation.id for reservation in reservations],
-        )
 
         rows: list[SpaceUsageRow] = []
-        all_counts: list[int] = []
         for space in spaces:
             of_space = [item for item in reservations if item.space_id == space.id]
             confirmed = [item for item in of_space if item.status == ReservationStatus.CONFIRMED]
@@ -98,10 +77,6 @@ class GetUsageSummary:
                 overlap_hours(item.starts_at, item.ends_at, starts_at, ends_at) for item in confirmed
             )
             available = available_hours(space.windows, starts_at, ends_at)
-            counts = [records[item.id].count for item in confirmed if item.id in records]
-            all_counts.extend(counts)
-            average = _mean(counts)
-            unregistered = sum(1 for item in confirmed if item.id not in records)
             rows.append(
                 SpaceUsageRow(
                     space_id=space.id,
@@ -113,9 +88,6 @@ class GetUsageSummary:
                     reserved_hours=reserved,
                     available_hours=available,
                     occupancy_ratio=occupancy_ratio(reserved, available),
-                    average_attendance=average,
-                    unregistered_count=unregistered,
-                    below_min_attendance=_below_min(average, space.min_attendance),
                 )
             )
 
@@ -129,8 +101,5 @@ class GetUsageSummary:
             reserved_hours=reserved_total,
             available_hours=available_total,
             occupancy_ratio=occupancy_ratio(reserved_total, available_total),
-            average_attendance=_mean(all_counts),
-            unregistered_count=sum(row.unregistered_count for row in rows),
-            below_min_attendance=any(row.below_min_attendance for row in rows),
             spaces=tuple(rows),
         )

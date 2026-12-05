@@ -30,8 +30,7 @@ Un espai sense horari de disponibilitat no té ocupació: es mostra «—», no 
 
 - No filtrar “fora” del tenant.
 - Reserves `cancelled` compten a anul·lades, no a ocupació efectiva.
-- **Cap dada d’assistència.** Espais no registra ni verifica assistència real; les «persones previstes» d’una reserva són planificació i Estadístiques no les fa servir (ni indicador, ni mitjana, ni columna, ni avís de «sense registrar»). Tenir-ne o no, no canvia res a la pàgina (ADR [0027](adr/0027-persones-previstes-no-assistencia-real.md)).
-- Deute d’implementació: `GET /analisi` encara retorna `average_attendance`, `unregistered_count` i `below_min_attendance`; el frontend els ignora i s’han de retirar del backend en una neteja posterior.
+- **Cap dada d’assistència al resum.** Espais no registra ni verifica assistència real; les «persones previstes» d’una reserva són planificació i Estadístiques no les fa servir (ni indicador, ni mitjana, ni columna, ni avís de «sense registrar»). Tenir-ne o no, no canvia res a la pàgina (ADR [0027](adr/0027-persones-previstes-no-assistencia-real.md)). El contracte de `GET /analisi` no inclou `average_attendance`, `unregistered_count` ni `below_min_attendance`; `GetUsageSummary` no els calcula. Això és independent de `attendance_count` a les reserves (persones previstes), que continua existint a les rutes de reserva però no surt a Estadístiques.
 
 ## Privacitat
 

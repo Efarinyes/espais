@@ -214,26 +214,12 @@ describe("AnalisiView", () => {
   });
 
   it("no mostra cap indicador d’assistència, tingui o no persones previstes", async () => {
-    // El backend encara respon camps d’assistència al resum: la pàgina els ha d’ignorar.
-    const espais = tresEspais().map((espai) => ({
-      ...espai,
-      min_attendance: 10,
-      average_attendance: 8,
-      unregistered_count: 2,
-      below_min_attendance: true,
-    }));
-    const resumAmbCampsAntics = {
-      ...resumDe(espais),
-      average_attendance: 8,
-      unregistered_count: 5,
-      below_min_attendance: true,
-    } as unknown as ResumUsDto;
     const reserves = [
       { ...reserva(), id: "r-zero", attendance_count: 0, starts_at: "2026-09-08T08:00:00Z" },
       { ...reserva(), id: "r-previsio", attendance_count: 12, starts_at: "2026-09-09T08:00:00Z" },
       { ...reserva(), id: "r-sense", attendance_count: null, starts_at: "2026-09-10T08:00:00Z" },
     ];
-    const { wrapper } = await muntar({ resum: resumAmbCampsAntics, reserves });
+    const { wrapper } = await muntar({ resum: resumDe(tresEspais()), reserves });
     const text = wrapper.text();
     expect(text).not.toMatch(/assist/i);
     expect(text).not.toContain("Sense registrar");

@@ -52,6 +52,8 @@ class CreateReservation:
         ends_at = as_utc(command.ends_at)
         validate_interval_order(starts_at, ends_at)
 
+        self._uow.begin_immediate()
+
         space = self._uow.spaces.get_by_id(command.entity_id, command.space_id)
         if space is None:
             raise SpaceNotFoundError()

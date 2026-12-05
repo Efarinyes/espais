@@ -30,9 +30,6 @@ class SpaceUsageResponse(BaseModel):
     reserved_hours: float
     available_hours: float
     occupancy_ratio: float
-    average_attendance: float | None
-    unregistered_count: int
-    below_min_attendance: bool
 
 
 class UsageSummaryResponse(BaseModel):
@@ -43,9 +40,6 @@ class UsageSummaryResponse(BaseModel):
     reserved_hours: float
     available_hours: float
     occupancy_ratio: float
-    average_attendance: float | None
-    unregistered_count: int
-    below_min_attendance: bool
     spaces: list[SpaceUsageResponse]
 
 
@@ -60,9 +54,6 @@ def _space_to_response(row: SpaceUsageRow) -> SpaceUsageResponse:
         reserved_hours=row.reserved_hours,
         available_hours=row.available_hours,
         occupancy_ratio=row.occupancy_ratio,
-        average_attendance=row.average_attendance,
-        unregistered_count=row.unregistered_count,
-        below_min_attendance=row.below_min_attendance,
     )
 
 
@@ -75,9 +66,6 @@ def _to_response(summary: UsageSummary) -> UsageSummaryResponse:
         reserved_hours=summary.reserved_hours,
         available_hours=summary.available_hours,
         occupancy_ratio=summary.occupancy_ratio,
-        average_attendance=summary.average_attendance,
-        unregistered_count=summary.unregistered_count,
-        below_min_attendance=summary.below_min_attendance,
         spaces=[_space_to_response(row) for row in summary.spaces],
     )
 
