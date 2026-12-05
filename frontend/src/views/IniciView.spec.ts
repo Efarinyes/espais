@@ -82,7 +82,7 @@ function muntar(dto?: SessioDto, api: EspaisApi = apiBuit) {
 }
 
 describe("IniciView", () => {
-  it("mostra la landing amb rols, passos i enllaços d’accés al cos", () => {
+  it("mostra la landing amb rols i passos, sense repetir els accessos de la capçalera", () => {
     const { wrapper } = muntar();
     expect(wrapper.text()).toContain("Qui té la sala, a quina hora, qui vindrà?");
     expect(wrapper.text()).toContain("Gestionar un col·lectiu és molt més que tenir un grup de xat");
@@ -96,8 +96,8 @@ describe("IniciView", () => {
     expect(wrapper.text()).toContain("Governa i avisa");
     expect(wrapper.text()).toContain("Mira les estadístiques de cada espai");
     expect(wrapper.text()).toContain("notificació del navegador");
-    expect(wrapper.find("a[href='/registre']").exists()).toBe(true);
-    expect(wrapper.find("a[href='/iniciar-sessio']").exists()).toBe(true);
+    expect(wrapper.find("a[href='/registre']").exists()).toBe(false);
+    expect(wrapper.find("a[href='/iniciar-sessio']").exists()).toBe(false);
     expect(wrapper.get(".landing-hero img").attributes("src")).toBe("/landing/hero.jpg");
     expect(wrapper.findAll(".landing-hero img")).toHaveLength(4);
     expect(wrapper.text()).toContain("Atura el fons");

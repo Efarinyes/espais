@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { RouterLink } from "vue-router";
 
 import AvisCookies from "../components/AvisCookies.vue";
 import { useHeroFons } from "../composables/useHeroFons";
@@ -83,23 +82,9 @@ const passes = computed(() => [
         <p class="mt-6 max-w-3xl text-lg leading-snug text-white md:text-2xl">
           {{ t("landing.heroText") }}
         </p>
-        <div class="mt-8 flex w-full flex-col gap-2 sm:flex-row sm:flex-wrap">
-          <RouterLink
-            to="/registre"
-            class="btn min-h-11 w-full border-0 bg-white text-[#202A2E] hover:bg-white/90 sm:w-auto"
-          >
-            {{ t("comu.registra") }}
-          </RouterLink>
-          <RouterLink
-            to="/iniciar-sessio"
-            class="btn btn-ghost min-h-11 w-full text-white hover:bg-white/10 sm:w-auto"
-          >
-            {{ t("comu.inicia") }}
-          </RouterLink>
-        </div>
         <button
           v-if="!reduccio"
-          class="btn btn-ghost z-10 mt-4 min-h-11 self-start text-white"
+          class="btn btn-ghost z-10 mt-8 min-h-11 self-start text-white"
           type="button"
           @click="togglePausa"
         >
@@ -168,9 +153,6 @@ const passes = computed(() => [
         <p class="mx-auto mt-4 max-w-2xl text-lg text-base-content/80">
           {{ t("landing.tancaText") }}
         </p>
-        <RouterLink to="/registre" class="btn btn-primary mt-8 min-h-11">
-          {{ t("comu.registra") }}
-        </RouterLink>
       </div>
     </section>
   </main>

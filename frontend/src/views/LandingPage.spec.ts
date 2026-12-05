@@ -34,11 +34,13 @@ describe("LandingPage", () => {
     expect(wrapper.text()).not.toContain("Sala gran");
   });
 
-  it("enllaça registre i inici de sessió al hero i al tancament", () => {
+  it("no repeteix registre ni inici de sessió al cos de la landing", () => {
     const wrapper = muntar();
     const hrefs = wrapper.findAll("a").map((a) => a.attributes("href"));
-    expect(hrefs.filter((h) => h === "/registre").length).toBeGreaterThanOrEqual(2);
-    expect(hrefs).toContain("/iniciar-sessio");
+    expect(hrefs).not.toContain("/registre");
+    expect(hrefs).not.toContain("/iniciar-sessio");
+    expect(wrapper.text()).toContain("Dues feines, una entitat");
+    expect(wrapper.text()).toContain("Comença per l’entitat");
   });
 
   it("mostra l’avís de cookies amb enllaç a la política", () => {

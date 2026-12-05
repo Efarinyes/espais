@@ -87,7 +87,15 @@ async function obreSessio(email) {
   await ev(`localStorage.setItem("espais.sessio", ${JSON.stringify(JSON.stringify(desada))})`);
 }
 
+async function comprovarPeu() {
+  const text = String(await ev("document.querySelector('footer')?.innerText || ''"));
+  if (!text.includes("Eduard Farinyes") || /codi obert|ús intern/i.test(text)) {
+    throw new Error(`peu inesperat: ${text}`);
+  }
+}
+
 async function desarCaptura(nom) {
+  await comprovarPeu();
   await ev("window.scrollTo(0, 0); document.querySelector('main')?.scrollTo?.(0,0); true");
   await sleep(400);
   const shot = await send("Page.captureScreenshot", { format: "png", captureBeyondViewport: true });
@@ -156,6 +164,20 @@ async function main() {
   await obreSessio("carla.landing@example.com");
   await go(`${APP}/calendari`);
   await waitFor("!!document.querySelector('.calendari-espais')", "calendari", 35000);
+  await ev(`(() => {
+    const item = [...document.querySelectorAll(".sx__view-selection-item, button")].find((el) =>
+      (el.textContent || "").includes("Setmana"),
+    );
+    item?.click();
+    return true;
+  })()`);
+  await sleep(800);
+  await ev(`(() => {
+    const reserva = document.querySelector(".sx__time-grid-event");
+    reserva?.scrollIntoView({ block: "center" });
+    return !!reserva;
+  })()`);
+  await sleep(400);
   await desarCaptura("calendari.png");
 
   await go(`${APP}/avisos`);

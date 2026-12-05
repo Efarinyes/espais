@@ -236,6 +236,18 @@ def main() -> None:
                 notes=None,
             )
         )
+        CreateReservation(res_uow, clock, ids_reserves).execute(
+            CreateReservationCommand(
+                entity_id=entity_id,
+                actor_user_id=coord.user_id,
+                actor_role=MembershipRole.COORDINATOR,
+                actor_name="Carla Coordinadora",
+                space_id=space_a,
+                starts_at=datetime(2026, 12, 5, 17, 0, tzinfo=MADRID),
+                ends_at=datetime(2026, 12, 5, 18, 0, tzinfo=MADRID),
+                notes=None,
+            )
+        )
     finally:
         res_uow.close()
 
