@@ -1,10 +1,11 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { createPinia, setActivePinia } from "pinia";
 import { createMemoryHistory, createRouter } from "vue-router";
 import { mount } from "@vue/test-utils";
 
 import App from "./App.vue";
 import { disparadorCalendariKey } from "./calendariLive";
+import { setIdioma } from "./i18n";
 import { avisosApiKey, type AvisosApi } from "./services/avisos";
 import { useSessioStore } from "./stores/sessio";
 import type { SessioDto } from "./services/identitat";
@@ -71,6 +72,8 @@ function muntar(dto?: SessioDto) {
 }
 
 describe("App", () => {
+  afterEach(() => setIdioma("ca", { recordar: false }));
+
   it("amb sessió el capçal només té el logo i el mode", () => {
     const wrapper = muntar(sessioResp);
     const capcal = wrapper.get("header");
@@ -87,8 +90,8 @@ describe("App", () => {
     expect(capcal.text()).not.toContain("Surt");
     expect(wrapper.find("nav[aria-label='Principal']").exists()).toBe(false);
     expect(wrapper.get("footer").text()).toContain("Eduard Farinyes");
-    expect(wrapper.get("footer").text()).toContain("Codi obert");
-    expect(wrapper.get("footer").text()).toContain("ús intern");
+    expect(wrapper.get("footer").text()).not.toContain("Codi obert");
+    expect(wrapper.get("footer").text()).not.toContain("ús intern");
     expect(wrapper.get("footer").text()).not.toContain("gratuït");
   });
 
@@ -110,8 +113,52 @@ describe("App", () => {
     const acces = wrapper.get("nav[aria-label='Accés']");
     expect(acces.get("a[href='/iniciar-sessio']").text()).toContain("Inicia sessió");
     expect(acces.get("a[href='/registre']").text()).toContain("Registra l’entitat");
-    expect(wrapper.get("footer").text()).toMatch(/© \d{4} Eduard Farinyes · Codi obert/);
+    expect(wrapper.get("footer").text()).toContain("Política de cookies");
+    expect(wrapper.get("footer p").text()).toMatch(/^© \d{4} Eduard Farinyes$/);
     expect(wrapper.get("footer a[href='/politica-de-cookies']").text()).toBe("Política de cookies");
+  });
+
+  it("el peu ja no diu «codi obert» ni «ús intern» en cap idioma i conserva l’autor i la política", () => {
+    const retirat = /codi obert|código abierto|open source|ús intern|uso interno|internal use/i;
+    const politica = { ca: "Política de cookies", es: "Política de cookies", en: "Cookie policy" } as const;
+    for (const codi of ["ca", "es", "en"] as const) {
+      setIdioma(codi, { recordar: false });
+      const peu = muntar().get("footer");
+      expect(peu.text(), codi).not.toMatch(retirat);
+      expect(peu.get("p").text(), codi).toMatch(/^© \d{4} Eduard Farinyes$/);
+      expect(peu.get("a[href='/politica-de-cookies']").text(), codi).toBe(politica[codi]);
+    }
+  });
+
+  it("el logo del capçal i el del peu porten a la pàgina principal, sense sessió i amb sessió", () => {
+    const sense = muntar();
+    expect(sense.findAll("header a[href='/']")).toHaveLength(1);
+    expect(sense.get("header a[href='/'] img").attributes("src")).toBe("/icon.svg");
+    expect(sense.get("header a[href='/']").text()).toBe("Espais");
+    expect(sense.findAll("footer a[href='/']")).toHaveLength(1);
+    expect(sense.get("footer a[href='/'] img").attributes("src")).toBe("/icon.svg");
+
+    const amb = muntar(sessioResp);
+    expect(amb.findAll("header a[href='/espais']")).toHaveLength(1);
+    expect(amb.get("header a[href='/espais'] img").attributes("src")).toBe("/icon.svg");
+    expect(amb.findAll("footer a[href='/espais']")).toHaveLength(1);
+    expect(amb.get("footer a[href='/espais'] img").attributes("src")).toBe("/icon.svg");
+  });
+
+  it("el logo té nom accessible en els tres idiomes, al capçal i al peu", () => {
+    const noms = { ca: "Espais, ves a l’inici", es: "Espais, ir al inicio", en: "Espais, go to the home page" } as const;
+    for (const codi of ["ca", "es", "en"] as const) {
+      setIdioma(codi, { recordar: false });
+      const wrapper = muntar();
+      expect(wrapper.get("header a[href='/']").attributes("aria-label"), codi).toBe(noms[codi]);
+      expect(wrapper.get("footer a[href='/']").attributes("aria-label"), codi).toBe(noms[codi]);
+    }
+  });
+
+  it("el peu es diferencia del contingut amb el parell neutral del tema, no amb un color propi", () => {
+    const peu = muntar().get("footer");
+    expect(peu.classes()).toEqual(expect.arrayContaining(["bg-neutral", "text-neutral-content"]));
+    expect(peu.classes()).not.toContain("bg-base-100");
   });
 
   it("mostra Clar i Fosc al capçal, sense paleta", () => {

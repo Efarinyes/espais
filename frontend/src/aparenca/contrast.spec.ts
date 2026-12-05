@@ -272,6 +272,23 @@ describe("contrast dels vuit temes aprovats", () => {
     expect(css).toContain("color: var(--color-heading);");
   });
 
+  it("el peu (neutral) es llegeix i se separa clarament dels fons de pàgina a tots els temes", () => {
+    const insuficients: string[] = [];
+    for (const [nom, colors] of tots) {
+      const text = relacioContrast(colors["neutral-content"], colors.neutral);
+      if (text < 4.5) {
+        insuficients.push(`${nom} text sobre el peu ${text.toFixed(2)}`);
+      }
+      for (const fons of ["base-100", "base-200"]) {
+        const separacio = relacioContrast(colors.neutral, colors[fons]);
+        if (separacio < 10) {
+          insuficients.push(`${nom} peu contra ${fons} ${separacio.toFixed(2)}`);
+        }
+      }
+    }
+    expect(insuficients).toEqual([]);
+  });
+
   it("el text arriba a 4,5:1 i el límit d’un control a 3:1", () => {
     const insuficients: string[] = [];
     for (const [nom, colors] of tots) {

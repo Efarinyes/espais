@@ -2,18 +2,27 @@
 import { computed } from "vue";
 import { RouterLink } from "vue-router";
 
+import EnllacInici from "./EnllacInici.vue";
 import { t } from "../i18n";
 
 const anyPeu = computed(() => new Date().getFullYear());
 </script>
 
 <template>
-  <footer class="mx-4 mb-6 mt-8 rounded-box bg-base-100 px-4 py-3 text-sm text-base-content/70 shadow-sm">
-    <p>{{ t("comu.peu", { any: anyPeu }) }}</p>
-    <p class="mt-1">
-      <RouterLink class="inline-flex min-h-11 items-center underline" to="/politica-de-cookies">
-        {{ t("comu.politicaCookies") }}
-      </RouterLink>
-    </p>
+  <footer class="mt-8 bg-neutral text-neutral-content">
+    <div class="flex flex-col gap-4 px-4 py-6 sm:flex-row sm:items-center sm:justify-between">
+      <EnllacInici
+        class="inline-flex min-h-11 items-center gap-2 self-start rounded-field text-xl font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-content"
+      />
+      <div class="flex flex-col text-sm sm:items-end">
+        <p>{{ t("comu.peu", { any: anyPeu }) }}</p>
+        <RouterLink
+          class="inline-flex min-h-11 items-center rounded-field underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-content"
+          to="/politica-de-cookies"
+        >
+          {{ t("comu.politicaCookies") }}
+        </RouterLink>
+      </div>
+    </div>
   </footer>
 </template>

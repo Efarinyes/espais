@@ -1,21 +1,19 @@
 <script setup lang="ts">
-import { computed } from "vue";
 import { RouterLink } from "vue-router";
 
+import EnllacInici from "./EnllacInici.vue";
 import SelectorAparenca from "./SelectorAparenca.vue";
 import { t } from "../i18n";
-import { destiDespresSessio } from "../navegacio";
 import { useSessioStore } from "../stores/sessio";
 
 const sessio = useSessioStore();
-const iniciLogo = computed(() => destiDespresSessio(sessio.role));
 </script>
 
 <template>
   <header class="bg-base-100 shadow-sm">
     <div class="navbar">
       <div class="navbar-start min-w-0 flex-1">
-        <RouterLink class="btn btn-ghost text-2xl font-semibold min-h-11 shrink-0" :to="iniciLogo">Espais</RouterLink>
+        <EnllacInici class="btn btn-ghost text-2xl font-semibold min-h-11 shrink-0 gap-2 px-1.5" />
       </div>
       <div class="navbar-end gap-1">
         <div :class="sessio.iniciada ? '' : 'max-lg:hidden'">
