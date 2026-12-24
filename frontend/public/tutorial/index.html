@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ca">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1b4f86">
+  <title>Espais · Guia interactiva</title>
+  <link rel="icon" type="image/svg+xml" href="media/espais.svg">
+  <link rel="stylesheet" href="guia.css">
+  <script defer src="contingut.js"></script>
+  <script defer src="zones.js"></script>
+  <script defer src="guia.js"></script>
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+    <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M3 12h18"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path d="M7 4v16l13-8Z" fill="currentColor"/></symbol>
+    <symbol id="cross" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+    <symbol id="again" viewBox="0 0 24 24"><path d="M3 5v6h6M3 11a9 9 0 1 1 2.7 7.5"/></symbol>
+  </svg>
+  <a class="skip" href="#title" data-text="skip"></a>
+  <header class="top">
+    <div class="brand">
+      <button id="open-index" aria-haspopup="dialog" data-label="contents"><svg aria-hidden="true"><use href="#menu"/></svg></button>
+      <a id="home" href="/"><img width="36" height="36" alt="" src="media/espais.svg">Espais</a>
+      <span data-text="guide"></span>
+    </div>
+    <div class="tools">
+      <span class="community">Beta · AI Lounge</span>
+      <div id="languages" role="group" data-label="language">
+        <svg aria-hidden="true"><use href="#globe"/></svg>
+        <button lang="ca" aria-label="Català" value="ca">CA</button>
+        <button lang="es" aria-label="Español" value="es">ES</button>
+        <button lang="en" aria-label="English" value="en">EN</button>
+      </div>
+    </div>
+  </header>
+  <div class="layout">
+    <aside>
+      <div id="index">
+        <h2 data-text="contents"></h2>
+        <nav id="chapters" data-label="contents"></nav>
+      </div>
+    </aside>
+    <main>
+      <div class="progress">
+        <span id="position"></span>
+        <progress id="meter" data-label="progress"></progress>
+      </div>
+      <section aria-labelledby="title">
+        <div class="intro" aria-live="polite" aria-atomic="true">
+          <h1 id="title" tabindex="-1"></h1>
+          <p id="lead"></p>
+        </div>
+        <div class="lesson">
+          <div class="visual">
+            <button id="picture" data-label="expand">
+              <img id="screen" alt="">
+              <span class="mark" aria-hidden="true"></span>
+            </button>
+            <div class="media-tools">
+              <button id="enlarge"><svg aria-hidden="true"><use href="#expand"/></svg><span data-text="expand"></span></button>
+              <button id="watch"><svg aria-hidden="true"><use href="#play"/></svg><span data-text="video"></span></button>
+            </div>
+          </div>
+          <div class="hints">
+            <h2 data-text="explore"></h2>
+            <ol id="points"></ol>
+          </div>
+        </div>
+      </section>
+      <nav class="pager" data-label="navigation">
+        <button id="prev"><svg class="back" aria-hidden="true"><use href="#arrow"/></svg><span data-text="back"></span></button>
+        <span id="chapter-step"></span>
+        <button id="next"><span></span><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+      </nav>
+    </main>
+  </div>
+  <dialog id="drawer" data-label="contents">
+    <button class="close" data-label="close"><svg aria-hidden="true"><use href="#cross"/></svg></button>
+  </dialog>
+  <dialog id="viewer" aria-labelledby="viewer-title">
+    <div class="bar">
+      <h2 id="viewer-title"></h2>
+      <div id="zoom">
+        <button id="smaller" data-label="out"><svg aria-hidden="true"><use href="#minus"/></svg></button>
+        <button id="fit" data-label="fit"><svg aria-hidden="true"><use href="#expand"/></svg></button>
+        <button id="larger" data-label="in"><svg aria-hidden="true"><use href="#plus"/></svg></button>
+      </div>
+      <button class="close" data-label="close" autofocus><svg aria-hidden="true"><use href="#cross"/></svg></button>
+    </div>
+    <div id="viewport" tabindex="0" role="region" data-label="expand">
+      <div id="big">
+        <img alt="" draggable="false">
+        <span class="mark" aria-hidden="true"></span>
+      </div>
+    </div>
+    <video playsinline controls preload="none"></video>
+    <p id="caption"></p>
+  </dialog>
+</body>
+</html>

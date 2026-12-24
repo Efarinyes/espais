@@ -6,13 +6,20 @@
 		X-Content-Type-Options "nosniff"
 		X-Frame-Options "DENY"
 		Referrer-Policy "strict-origin-when-cross-origin"
-		Content-Security-Policy "default-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'"
+		Content-Security-Policy "default-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; media-src 'self'; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'"
 	}
 
 	handle_path /api/* {
 		reverse_proxy backend:8000 {
 			header_up X-Forwarded-For {http.request.remote.host}
 		}
+	}
+
+	redir /tutorial /tutorial/ 308
+
+	handle /tutorial/* {
+		root * /srv
+		file_server
 	}
 
 	handle {

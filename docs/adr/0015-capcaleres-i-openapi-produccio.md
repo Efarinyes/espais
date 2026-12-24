@@ -12,7 +12,7 @@ La SPA i l’API comparteixen origen. El tema inicial llegia `localStorage` amb 
 
 ## Decisió
 
-- Caddy afegeix, a la SPA i a l’API, `Strict-Transport-Security` (`max-age=15552000`, sense `includeSubDomains` ni `preload`), `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin` i una `Content-Security-Policy` que només admet recursos del mateix origen. Els estils en línia es permeten. Els scripts en línia, no.
+- Caddy afegeix, a la SPA i a l’API, `Strict-Transport-Security` (`max-age=15552000`, sense `includeSubDomains` ni `preload`), `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin` i una `Content-Security-Policy` que només admet recursos del mateix origen. Els estils en línia es permeten. Els scripts en línia, no. `media-src 'self'` permet els vídeos del tutorial servit a `/tutorial/`.
 - El script del tema surt a `frontend/public/tema-inicial.js` perquè la política de scripts el pugui carregar.
 - `handle_path /api/*` i `reverse_proxy backend:8000` no canvien. FastAPI segueix sense el prefix `/api`.
 - Amb `ESPAIS_ENV=production`, FastAPI no publica `/docs`, `/redoc` ni `/openapi.json`. `/salut` continua obert. Fora de producció la documentació es manté, per al desenvolupament local.

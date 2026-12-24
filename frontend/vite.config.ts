@@ -35,7 +35,7 @@ const pwa =
           workbox: {
             globPatterns: ["**/*.{js,css,html,svg,ico,webmanifest}"],
             navigateFallback: "index.html",
-            navigateFallbackDenylist: [/^\/api/],
+            navigateFallbackDenylist: [/^\/api/, /^\/tutorial/],
             importScripts: [`push-sw.js?v=${versioPush}`],
           },
           devOptions: {

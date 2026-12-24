@@ -9,6 +9,8 @@ Actualitza aquest arxiu al final de cada sessió. És el punt d’arrencada del 
 
 ## Darrera feina
 
+2026-12-24: tutorial de la Beta integrat a `frontend/public/tutorial/` i servit a `/tutorial/`. El logotip del tutorial apunta a `/` (landing). Causa: `guia.js` reescrivia l’enllaç cap al primer pas (`#ca/calendari`). Caddy redirigeix `/tutorial` a `/tutorial/` i serveix els fitxers sense el fallback de la SPA. La CSP afegeix `media-src 'self'` per als vídeos. El service worker denega `/tutorial`. Branca de treball `feat/tutorial-beta2`; branca de seguretat `backup/pre-tutorial-2026-12-24` a `6a13128`. No s’ha fusionat a `feat/docker-caddy-sqlite` ni s’ha desplegat. `auditoria_i18n_i_docs_espais.md` continua fora del repositori.
+
 2026-12-05: tancament. `feat/docker-caddy-sqlite` local i `origin` coincideixen a `1add0df` («Treu les crides repetides de la landing i regenera les captures amb el peu actual»). Qui opera el servidor confirma que l’aplicació desplegada ja mostra aquest commit. El commit anterior de la mateixa línia, `495bc8b`, hi va entrar abans (CI amb `npm run build`, `GET /analisi` sense `average_attendance`, `unregistered_count` ni `below_min_attendance`, `BEGIN IMMEDIATE` en crear i reprogramar, README i landing). La landing ja no repeteix «Inicia sessió» ni «Registra l’entitat» al hero ni al tancament; queden a la capçalera. Les captures de `frontend/public/landing/` i `docs/imatges/` són de l’app actual (peu «© any Eduard Farinyes», sense «Codi obert»). Prova Docker local aïllada `espais-landing-prova` a `127.0.0.1:8090` (volums propis, no `espais_*`); pot seguir en marxa. `main` segueix a `7d3f474`. No s’ha tocat el VPS des d’aquí. `auditoria_i18n_i_docs_espais.md` queda fora del repositori, sense rastrejar. Sense ADR nou.
 
 2026-12-05 (`feat/ci-build-analisi-cleanup`, sense commit): correccions de l’auditoria. El seed de captures força `tmp/landing-capture.sqlite3` abans de carregar l’app i no toca una `DATABASE_URL` preexistent. `docs/13-testing.md` i la bala de deute de l’ADR 0027 diuen que els tres camps del resum ja no es retornen. El test d’API comprova que no hi són; un test de fitxer espera `RuntimeError` si `begin_immediate` va després d’una lectura. Sense commit.
@@ -165,6 +167,8 @@ Desplegat al VPS (`6b455b9`) i provat amb Capgrossos, «Sala pilars». La vista 
 
 ## Següent tasca
 
+Revisar `feat/tutorial-beta2` i, només amb autorització, fusionar-la a `feat/docker-caddy-sqlite` i desplegar. El tutorial ha de respondre a `/tutorial/` i el logotip ha de tornar a `/`.
+
 El capçal, el peu i la landing de `1add0df` ja es veuen a l’aplicació desplegada. La branca `feat/header-footer-visual-refresh` ja és dins de `feat/docker-caddy-sqlite`; es pot esborrar quan es vulgui. No cal regenerar les captures de la landing.
 
 Revisió manual de la i18n (ADR 0028) abans de desplegar: canviar l'idioma d'una entitat de prova a es i en i recórrer registre, login, espais, calendari, avisos, estadístiques i un correu/avís (mirar desbordaments en mòbil i que el català no canviï); aplicar `alembic upgrade head` (0013) amb còpia prèvia de la base (`tools/backup-sqlite.sh`); executar els E2E de `tools/` en català. Cal una revisió lingüística de les traduccions es/en per una persona nativa. Aquesta peça està a `feat/docker-caddy-sqlite` sense pujar.
@@ -201,7 +205,7 @@ No es reobre: el formulari d’aforament mínim, ni el backlog de producte (llis
 
 ## Blockers
 
-Cap. API de desenvolupament `http://127.0.0.1:8000`; front de desenvolupament `http://127.0.0.1:5173`. La base local conserva l’entitat de prova «Entitat Graella». La pila Docker de prova `espais-landing-prova` pot ocupar `127.0.0.1:8090` i `127.0.0.1:18025`; no és la pila `espais_*`. Si la pila habitual segueix en marxa, ocupa els ports 80 i 443 (`http://localhost`).
+Cap. API de desenvolupament `http://127.0.0.1:8000`; front de desenvolupament `http://127.0.0.1:5173`. La base local conserva l’entitat de prova «Entitat Graella». La pila Docker de prova `espais-tutorial-prova` ocupa `127.0.0.1:8090` i `127.0.0.1:18025`; no és la pila `espais_*`. El contenidor `espais-tutorial-test` de la validació anterior pot ocupar `127.0.0.1:8091`. Si la pila habitual segueix en marxa, ocupa els ports 80 i 443 (`http://localhost`).
 
 ## ADRs oberts / recents
 
