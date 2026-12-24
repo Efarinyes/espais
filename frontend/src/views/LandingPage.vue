@@ -157,6 +157,8 @@ const passes = computed(() => [
           <a
             class="link link-primary inline-flex min-h-11 items-center"
             href="/tutorial/"
+            target="_blank"
+            rel="noopener noreferrer"
           >
             {{ t("landing.tutorial") }}
           </a>

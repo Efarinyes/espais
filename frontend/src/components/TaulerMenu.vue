@@ -2,6 +2,7 @@
 import { computed, inject, ref } from "vue";
 import { RouterLink, useRoute, useRouter } from "vue-router";
 
+import EnllacTutorial from "./EnllacTutorial.vue";
 import { potAccedir } from "../autoritzacio";
 import { t } from "../i18n";
 import { useComptadorAvisos } from "../composables/useAvisos";
@@ -107,6 +108,9 @@ async function sortir() {
               {{ noLlegits }}
             </span>
           </RouterLink>
+        </li>
+        <li>
+          <EnllacTutorial class="min-h-11" />
         </li>
       </ul>
       <div v-if="veuAdministracio" class="border-t border-base-content/20">

@@ -47,6 +47,8 @@ describe("LandingPage", () => {
     const wrapper = muntar();
     const tutorial = wrapper.get('a[href="/tutorial/"]');
     expect(tutorial.text()).toBe("Obre el tutorial");
+    expect(tutorial.attributes("target")).toBe("_blank");
+    expect(tutorial.attributes("rel")).toBe("noopener noreferrer");
     expect(wrapper.findAll("a").map((a) => a.attributes("href"))).not.toContain("/registre");
   });
 

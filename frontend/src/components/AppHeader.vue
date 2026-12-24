@@ -2,6 +2,7 @@
 import { RouterLink } from "vue-router";
 
 import EnllacInici from "./EnllacInici.vue";
+import EnllacTutorial from "./EnllacTutorial.vue";
 import SelectorAparenca from "./SelectorAparenca.vue";
 import { t } from "../i18n";
 import { useSessioStore } from "../stores/sessio";
@@ -16,6 +17,7 @@ const sessio = useSessioStore();
         <EnllacInici class="btn btn-ghost text-2xl font-semibold min-h-11 shrink-0 gap-2 px-1.5" />
       </div>
       <div class="navbar-end gap-1">
+        <EnllacTutorial class="btn btn-ghost min-h-11" />
         <div :class="sessio.iniciada ? '' : 'max-lg:hidden'">
           <SelectorAparenca />
         </div>
@@ -31,7 +33,7 @@ const sessio = useSessioStore();
         </nav>
       </div>
     </div>
-    <nav v-if="!sessio.iniciada" class="flex gap-2 px-4 pb-3 lg:hidden" :aria-label="t('comu.accesMobilAria')">
+    <nav v-if="!sessio.iniciada" class="flex flex-wrap gap-2 px-4 pb-3 lg:hidden" :aria-label="t('comu.accesMobilAria')">
       <RouterLink class="btn btn-ghost min-h-11 flex-1" to="/iniciar-sessio">{{ t("comu.inicia") }}</RouterLink>
       <RouterLink class="btn btn-primary min-h-11 flex-1" to="/registre">{{ t("comu.registra") }}</RouterLink>
     </nav>

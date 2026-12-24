@@ -9,6 +9,8 @@ Actualitza aquest arxiu al final de cada sessió. És el punt d’arrencada del 
 
 ## Darrera feina
 
+2026-12-24: accés permanent al tutorial de la Beta, a `feat/tutorial-nav-beta` (des de `f06103e`). «Tutorial» és a la capçalera (amb sessió i sense), al menú del tauler i al peu; es manté «Obre el tutorial» al final de la landing. Tots obren `/tutorial/` amb `target="_blank"` i `rel="noopener noreferrer"`. El tutorial no s’ha modificat. Vitest 478, `npm run build`. Pila Docker `espais-tutorial-prova` a `127.0.0.1:8090`: landing i pantalles autenticades, escriptori i mòbil; l’app original continua a la mateixa pantalla. Navegador convencional (Brave): pestanya nova. Finestra Brave `--app` (`display-mode: standalone`): l’app es queda standalone i el tutorial s’obre en una finestra de navegador. No s’ha pogut confirmar la instal·lació nativa de la PWA (diàleg del sistema; Computer Use sense permisos d’Accessibilitat) ni la PWA d’Android (cap dispositiu ni `adb`). No s’ha fusionat a `feat/docker-caddy-sqlite` ni s’ha pujat: el push desplega producció. `auditoria_i18n_i_docs_espais.md` continua fora del repositori.
+
 2026-12-24: tutorial de la Beta integrat i fusionat per fast-forward a `feat/docker-caddy-sqlite` (`720236f` i `96f654d`). Servit a `/tutorial/`. El logotip torna a `/`. La landing, abans del registre, té l’enllaç «Obre el tutorial». Caddy, CSP `media-src 'self'` i denylist del service worker. Proves locals: Vitest 477, build, pila Docker `espais-tutorial-prova` a `127.0.0.1:8090`. El push a `origin/feat/docker-caddy-sqlite` queda autoritzat. No s’ha tocat el VPS a mà. `backup/pre-tutorial-2026-12-24` és a `6a13128`. `auditoria_i18n_i_docs_espais.md` continua fora del repositori.
 
 2026-12-05: tancament. `feat/docker-caddy-sqlite` local i `origin` coincideixen a `1add0df` («Treu les crides repetides de la landing i regenera les captures amb el peu actual»). Qui opera el servidor confirma que l’aplicació desplegada ja mostra aquest commit. El commit anterior de la mateixa línia, `495bc8b`, hi va entrar abans (CI amb `npm run build`, `GET /analisi` sense `average_attendance`, `unregistered_count` ni `below_min_attendance`, `BEGIN IMMEDIATE` en crear i reprogramar, README i landing). La landing ja no repeteix «Inicia sessió» ni «Registra l’entitat» al hero ni al tancament; queden a la capçalera. Les captures de `frontend/public/landing/` i `docs/imatges/` són de l’app actual (peu «© any Eduard Farinyes», sense «Codi obert»). Prova Docker local aïllada `espais-landing-prova` a `127.0.0.1:8090` (volums propis, no `espais_*`); pot seguir en marxa. `main` segueix a `7d3f474`. No s’ha tocat el VPS des d’aquí. `auditoria_i18n_i_docs_espais.md` queda fora del repositori, sense rastrejar. Sense ADR nou.
@@ -167,7 +169,7 @@ Desplegat al VPS (`6b455b9`) i provat amb Capgrossos, «Sala pilars». La vista 
 
 ## Següent tasca
 
-Comprovar al servidor desplegat que `/tutorial/` respon, que el logotip torna a `/` i que la landing mostra «Obre el tutorial» abans del registre. No esborrar cap branca fins que es decideixi l’inventari.
+Provar a mà la PWA instal·lada d’Espais (escriptori i Android): prémer «Tutorial» i comprovar que la pantalla de treball no es perd. Després, si la prova és correcta, fusionar `feat/tutorial-nav-beta` a `feat/docker-caddy-sqlite` i pujar només quan es demani el desplegament. No esborrar cap branca fins que es decideixi l’inventari.
 
 El capçal, el peu i la landing de `1add0df` ja es veuen a l’aplicació desplegada. La branca `feat/header-footer-visual-refresh` ja és dins de `feat/docker-caddy-sqlite`; es pot esborrar quan es vulgui. No cal regenerar les captures de la landing.
 
@@ -205,7 +207,7 @@ No es reobre: el formulari d’aforament mínim, ni el backlog de producte (llis
 
 ## Blockers
 
-Cap. API de desenvolupament `http://127.0.0.1:8000`; front de desenvolupament `http://127.0.0.1:5173`. La base local conserva l’entitat de prova «Entitat Graella». La pila Docker de prova `espais-tutorial-prova` ocupa `127.0.0.1:8090` i `127.0.0.1:18025`; no és la pila `espais_*`. El contenidor `espais-tutorial-test` de la validació anterior pot ocupar `127.0.0.1:8091`. Si la pila habitual segueix en marxa, ocupa els ports 80 i 443 (`http://localhost`).
+Falta la prova manual de la PWA instal·lada (escriptori i Android) abans de desplegar l’accés permanent al tutorial. API de desenvolupament `http://127.0.0.1:8000`; front de desenvolupament `http://127.0.0.1:5173`. La base local conserva l’entitat de prova «Entitat Graella». La pila Docker de prova `espais-tutorial-prova` ocupa `127.0.0.1:8090` i `127.0.0.1:18025`; no és la pila `espais_*`. El contenidor `espais-tutorial-test` de la validació anterior pot ocupar `127.0.0.1:8091`. Si la pila habitual segueix en marxa, ocupa els ports 80 i 443 (`http://localhost`).
 
 ## ADRs oberts / recents
 

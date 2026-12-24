@@ -3,6 +3,7 @@ import { computed } from "vue";
 import { RouterLink } from "vue-router";
 
 import EnllacInici from "./EnllacInici.vue";
+import EnllacTutorial from "./EnllacTutorial.vue";
 import { t } from "../i18n";
 
 const anyPeu = computed(() => new Date().getFullYear());
@@ -16,6 +17,9 @@ const anyPeu = computed(() => new Date().getFullYear());
       />
       <div class="flex flex-col text-sm sm:items-end">
         <p>{{ t("comu.peu", { any: anyPeu }) }}</p>
+        <EnllacTutorial
+          class="inline-flex min-h-11 items-center rounded-field underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-content"
+        />
         <RouterLink
           class="inline-flex min-h-11 items-center rounded-field underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-content"
           to="/politica-de-cookies"

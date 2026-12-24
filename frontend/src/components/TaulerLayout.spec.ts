@@ -129,11 +129,14 @@ describe("TaulerLayout", () => {
       "Espais",
       "Calendari",
       "Avisos enviats",
+      "Tutorial",
       "Estadístiques",
       "Convida coordinadors",
       "Tria els colors",
       "Tria l’idioma",
     ]);
+    expect(nav.get("a[href='/tutorial/']").attributes("target")).toBe("_blank");
+    expect(nav.get("a[href='/tutorial/']").attributes("rel")).toBe("noopener noreferrer");
     expect(nav.get("#grup-administracio").text()).toBe("Administració");
     expect(nav.get("a[href='/espais']").attributes("aria-current")).toBe("page");
     expect(wrapper.text()).toContain("centre-espais");
@@ -175,6 +178,7 @@ describe("TaulerLayout", () => {
       "Espais",
       "Calendari",
       "Avisos enviats",
+      "Tutorial",
     ]);
     const estadistiques = nav.get("a[href='/analisi']");
     expect(estadistiques.element.closest("[aria-labelledby='grup-administracio']")).not.toBeNull();
@@ -266,6 +270,7 @@ describe("TaulerLayout", () => {
       "Espais",
       "Calendari",
       "Avisos 1",
+      "Tutorial",
     ]);
     expect(nav.text()).not.toContain("Administració");
     expect(nav.text()).not.toContain("Convida coordinadors");
@@ -341,7 +346,7 @@ describe("TaulerLayout", () => {
 
     const coordinador = await muntar("/espais", { ...sessioAnna, role: "coordinator", user_name: "Carla" });
     await coordinador.wrapper.get("[data-obre-menu]").trigger("click");
-    expect(textosMenu(coordinador.wrapper, "#menu-mobil")).toEqual(["Espais", "Calendari", "Avisos"]);
+    expect(textosMenu(coordinador.wrapper, "#menu-mobil")).toEqual(["Espais", "Calendari", "Avisos", "Tutorial"]);
     expect(coordinador.wrapper.get("#menu-mobil").text()).not.toContain("Convida coordinadors");
     expect(coordinador.wrapper.get("#menu-mobil").text()).not.toContain("Tria els colors");
   });

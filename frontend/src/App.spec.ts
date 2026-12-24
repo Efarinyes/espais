@@ -74,7 +74,7 @@ function muntar(dto?: SessioDto) {
 describe("App", () => {
   afterEach(() => setIdioma("ca", { recordar: false }));
 
-  it("amb sessió el capçal només té el logo i el mode", () => {
+  it("amb sessió el capçal té el logo, el tutorial i el mode", () => {
     const wrapper = muntar(sessioResp);
     const capcal = wrapper.get("header");
     expect(capcal.text()).toContain("Espais");
@@ -83,6 +83,7 @@ describe("App", () => {
     );
     expect(capcal.text()).toContain("Clar");
     expect(capcal.text()).toContain("Fosc");
+    expect(capcal.get("a[href='/tutorial/']").attributes("target")).toBe("_blank");
     expect(capcal.text()).not.toContain("Menú");
     expect(capcal.text()).not.toContain("Administració de");
     expect(capcal.text()).not.toContain("Coordinador");
@@ -113,7 +114,10 @@ describe("App", () => {
     const acces = wrapper.get("nav[aria-label='Accés']");
     expect(acces.get("a[href='/iniciar-sessio']").text()).toContain("Inicia sessió");
     expect(acces.get("a[href='/registre']").text()).toContain("Registra l’entitat");
+    expect(wrapper.get("header a[href='/tutorial/']").attributes("target")).toBe("_blank");
+    expect(wrapper.get("header a[href='/tutorial/']").attributes("rel")).toBe("noopener noreferrer");
     expect(wrapper.get("footer").text()).toContain("Política de cookies");
+    expect(wrapper.get("footer a[href='/tutorial/']").attributes("target")).toBe("_blank");
     expect(wrapper.get("footer p").text()).toMatch(/^© \d{4} Eduard Farinyes$/);
     expect(wrapper.get("footer a[href='/politica-de-cookies']").text()).toBe("Política de cookies");
   });
