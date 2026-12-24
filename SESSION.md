@@ -9,7 +9,7 @@ Actualitza aquest arxiu al final de cada sessió. És el punt d’arrencada del 
 
 ## Darrera feina
 
-2026-12-24: tutorial de la Beta integrat a `frontend/public/tutorial/` i servit a `/tutorial/`. El logotip del tutorial apunta a `/` (landing). Causa: `guia.js` reescrivia l’enllaç cap al primer pas (`#ca/calendari`). Caddy redirigeix `/tutorial` a `/tutorial/` i serveix els fitxers sense el fallback de la SPA. La CSP afegeix `media-src 'self'` per als vídeos. El service worker denega `/tutorial`. Branca de treball `feat/tutorial-beta2`; branca de seguretat `backup/pre-tutorial-2026-12-24` a `6a13128`. No s’ha fusionat a `feat/docker-caddy-sqlite` ni s’ha desplegat. `auditoria_i18n_i_docs_espais.md` continua fora del repositori.
+2026-12-24: tutorial de la Beta integrat i fusionat per fast-forward a `feat/docker-caddy-sqlite` (`720236f` i `96f654d`). Servit a `/tutorial/`. El logotip torna a `/`. La landing, abans del registre, té l’enllaç «Obre el tutorial». Caddy, CSP `media-src 'self'` i denylist del service worker. Proves locals: Vitest 477, build, pila Docker `espais-tutorial-prova` a `127.0.0.1:8090`. El push a `origin/feat/docker-caddy-sqlite` queda autoritzat. No s’ha tocat el VPS a mà. `backup/pre-tutorial-2026-12-24` és a `6a13128`. `auditoria_i18n_i_docs_espais.md` continua fora del repositori.
 
 2026-12-05: tancament. `feat/docker-caddy-sqlite` local i `origin` coincideixen a `1add0df` («Treu les crides repetides de la landing i regenera les captures amb el peu actual»). Qui opera el servidor confirma que l’aplicació desplegada ja mostra aquest commit. El commit anterior de la mateixa línia, `495bc8b`, hi va entrar abans (CI amb `npm run build`, `GET /analisi` sense `average_attendance`, `unregistered_count` ni `below_min_attendance`, `BEGIN IMMEDIATE` en crear i reprogramar, README i landing). La landing ja no repeteix «Inicia sessió» ni «Registra l’entitat» al hero ni al tancament; queden a la capçalera. Les captures de `frontend/public/landing/` i `docs/imatges/` són de l’app actual (peu «© any Eduard Farinyes», sense «Codi obert»). Prova Docker local aïllada `espais-landing-prova` a `127.0.0.1:8090` (volums propis, no `espais_*`); pot seguir en marxa. `main` segueix a `7d3f474`. No s’ha tocat el VPS des d’aquí. `auditoria_i18n_i_docs_espais.md` queda fora del repositori, sense rastrejar. Sense ADR nou.
 
@@ -167,7 +167,7 @@ Desplegat al VPS (`6b455b9`) i provat amb Capgrossos, «Sala pilars». La vista 
 
 ## Següent tasca
 
-Revisar `feat/tutorial-beta2` i, només amb autorització, fusionar-la a `feat/docker-caddy-sqlite` i desplegar. El tutorial ha de respondre a `/tutorial/` i el logotip ha de tornar a `/`.
+Comprovar al servidor desplegat que `/tutorial/` respon, que el logotip torna a `/` i que la landing mostra «Obre el tutorial» abans del registre. No esborrar cap branca fins que es decideixi l’inventari.
 
 El capçal, el peu i la landing de `1add0df` ja es veuen a l’aplicació desplegada. La branca `feat/header-footer-visual-refresh` ja és dins de `feat/docker-caddy-sqlite`; es pot esborrar quan es vulgui. No cal regenerar les captures de la landing.
 
