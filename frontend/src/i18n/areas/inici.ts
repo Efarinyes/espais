@@ -57,6 +57,7 @@ export default definirMissatges({
     "landing.tancaTitol": "Comença per l’entitat",
     "landing.tancaText":
       "El registre crea el compte del responsable. Després es verifiquen el correu i, en entrar, un codi a la mateixa finestra.",
+    "landing.tutorial": "Obre el tutorial",
     "landing.exemple.salaGran": "Sala gran",
     "landing.exemple.salaAssaig": "Sala d’assaig",
     "landing.exemple.taller": "Taller",
@@ -116,6 +117,7 @@ export default definirMissatges({
     "landing.tancaTitol": "Empieza por la entidad",
     "landing.tancaText":
       "El registro crea la cuenta del responsable. Después se verifican el correo y, al entrar, un código en la misma ventana.",
+    "landing.tutorial": "Abre el tutorial",
     "landing.exemple.salaGran": "Sala grande",
     "landing.exemple.salaAssaig": "Sala de ensayo",
     "landing.exemple.taller": "Taller",
@@ -175,6 +177,7 @@ export default definirMissatges({
     "landing.tancaTitol": "Start with the organisation",
     "landing.tancaText":
       "Sign-up creates the manager’s account. You then verify the email and, when you sign in, a code in that same window.",
+    "landing.tutorial": "Open the tutorial",
     "landing.exemple.salaGran": "Large room",
     "landing.exemple.salaAssaig": "Rehearsal room",
     "landing.exemple.taller": "Workshop",

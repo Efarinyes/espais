@@ -153,6 +153,14 @@ const passes = computed(() => [
         <p class="mx-auto mt-4 max-w-2xl text-lg text-base-content/80">
           {{ t("landing.tancaText") }}
         </p>
+        <p class="mt-6">
+          <a
+            class="link link-primary inline-flex min-h-11 items-center"
+            href="/tutorial/"
+          >
+            {{ t("landing.tutorial") }}
+          </a>
+        </p>
       </div>
     </section>
   </main>

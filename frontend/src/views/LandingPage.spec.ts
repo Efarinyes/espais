@@ -43,6 +43,13 @@ describe("LandingPage", () => {
     expect(wrapper.text()).toContain("Comença per l’entitat");
   });
 
+  it("enllaça el tutorial abans del registre", () => {
+    const wrapper = muntar();
+    const tutorial = wrapper.get('a[href="/tutorial/"]');
+    expect(tutorial.text()).toBe("Obre el tutorial");
+    expect(wrapper.findAll("a").map((a) => a.attributes("href"))).not.toContain("/registre");
+  });
+
   it("mostra l’avís de cookies amb enllaç a la política", () => {
     const avis = muntar().get("#nota-funcio");
     expect(avis.get("a").attributes("href")).toBe("/politica-de-cookies");
