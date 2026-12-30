@@ -9,6 +9,8 @@ Actualitza aquest arxiu al final de cada sessió. És el punt d’arrencada del 
 
 ## Darrera feina
 
+2026-12-30: tutorial actualitzat a `feat/proposta-visual-2026-12` perquè les captures, els vídeos, les zones i el logotip coincideixin amb la proposta visual actual. Només s’ha tocat `frontend/public/tutorial/`: el capçal usa `/marca/espais-logotip.svg`; les 25 pantalles en ca/es/en i els sis vídeos s’han regenerat amb la UI nova; `zones.js` s’ha mesurat sobre les captures de 1600×1100; el text d’Estadístiques diu 95 h, 11,4 %, 34 de 67 i 51 %, i Aula Nord 48 h de 279 (17,2 %). El recorregut, els tres idiomes i l’accessibilitat no canvien. Verificat a `http://127.0.0.1:8765/tutorial/` (logo, captures, zones, vídeo de reserva, ca/es/en i 390 px). El 8090 local encara serveix el tutorial empaquetat antic. Sense canvis de negoci, permisos ni dependències. Sense ADR nou. No s’ha desplegat el VPS: el desplegament el fa qui opera el servidor des de Git i de la branca que indiqui. `auditoria_i18n_i_docs_espais.md`, `guia 2.js` i `zones 2.js` continuen fora del repositori.
+
 2026-12-30: proposta visual del ZIP aplicada a `feat/proposta-visual-2026-12`, creada des de producció actualitzada (`72b5a15`). Identitat SVG, superfícies, targetes, formularis, menú, calendari i Estadístiques; icones locals decoratives amb el text i les accions existents. Sense canvis de negoci, permisos, dades ni dependències. ADR [0029](docs/adr/0029-proposta-visual-identitat.md), que esmena parcialment el 0020 sense canviar els hex. `6a2963b` conserva separadament els ajustos de producció de `origens_socket()` i la denylist `/api`, `/correu`, `/tutorial`; el login ja no depèn d'un fitxer copiat al contenidor. `8031e82` és el commit del redisseny. La branca nova és a GitHub i s'ha incorporat per fast-forward a `feat/docker-caddy-sqlite`, que continua sent la branca que desplega el servidor; `main` no s'ha tocat.
 
 Desplegat a `/opt/espais` (https://gestespais.cat) amb el mecanisme existent, còpia prèvia `/opt/espais/backups/espais-20261230-134100.sqlite3` i `docker compose up -d --build`, sense esborrar volums. `.env` i `compose.override.yml` del VPS intactes; la denylist local anterior queda al stash del servidor, no es reaplica perquè ja és al codi. Backend i Mailpit saludables, web en marxa, `espais-deploy.timer` actiu. Verificats: salut 200, SPA i recursos nous 200, `/tutorial/` 200 amb la guia, `/correu/` 401, Socket.IO amb l'Origin públic 200 i amb un Origin aliè 400, service worker amb les exclusions. La primera petició immediata després de recrear web va donar 404 mentre arrencava el proxy; la comprovació posterior completa ha passat.
@@ -197,7 +199,7 @@ Desplegat al VPS (`6b455b9`) i provat amb Capgrossos, «Sala pilars». La vista 
 
 ## Següent tasca
 
-Provar la proposta visual a la PWA instal·lada en dispositius físics (escriptori i Android), incloent l'accés al tutorial sense perdre la pantalla actual. La verificació de navegador local en tres idiomes, quatre paletes i clar/fosc ja ha passat; no equival a una prova en telèfon real. `origens_socket()` i la denylist ja són a GitHub i desplegats. No esborrar cap branca fins que es decideixi l’inventari.
+Provar la proposta visual i el tutorial actualitzat a la PWA instal·lada en dispositius físics (escriptori i Android), incloent l'accés al tutorial sense perdre la pantalla actual. La verificació de navegador local del tutorial i de l’app en tres idiomes ja ha passat; no equival a una prova en telèfon real. El desplegament el fa qui opera el servidor des de Git i de la branca que indiqui. No esborrar cap branca fins que es decideixi l’inventari.
 
 Botigues: no començar el paquet. Si es tria només Google Play, el pas següent és la política de privacitat amb les dades reals de qui opera el servei i, després, un ADR que esmeni el rebuig de l'ADR 0006 per a l'embolcall Android. L'App Store queda fora fins a un client iOS amb APNs i baixa de compte. La prova manual del push a `gestespais.cat` (coordinador, «Activa les notificacions») segueix sent de qui té el telèfon. El login de producció ja conserva `origens_socket()` al codi desplegat.
 
@@ -237,7 +239,7 @@ No es reobre: el formulari d’aforament mínim, ni el backlog de producte (llis
 
 ## Blockers
 
-Cap bloqueig del desplegament visual. Falta la prova manual de la PWA instal·lada en dispositius físics. La pila local aïllada `espais-visual-proposta` ocupa `127.0.0.1:8090` i `127.0.0.1:18025`; no és la pila `espais_*` i no toca la base de desenvolupament. El pedaç del login ja està versionat i s'ha verificat després del rebuild de producció.
+Cap bloqueig del tutorial ni de la proposta visual. Falta la prova manual de la PWA instal·lada en dispositius físics. La pila local aïllada `espais-visual-proposta` ocupa `127.0.0.1:8090` i `127.0.0.1:18025`; no és la pila `espais_*` i no toca la base de desenvolupament. El tutorial regenerat es verifica a `127.0.0.1:8765`; el 8090 local encara serveix l’HTML empaquetat anterior.
 
 ## ADRs oberts / recents
 

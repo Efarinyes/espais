@@ -165,13 +165,13 @@ const languages = {
         "Interpreta l’ocupació del mes",
         "Només el responsable veu «Estadístiques». Mesura l’ús del temps disponible, no les persones que han participat.",
         ["Mes", "Tria el període. Deixa «Mostra d’exemple» desactivat per veure les dades de l’entitat."],
-        ["Ocupació global", "78 hores reservades de 837 disponibles equivalen a un 9,3 %. Les anul·lades no hi sumen hores."],
-        ["Reserves per espai", "Aula Nord té 18 de les 45 reserves confirmades: un 40 % de les reserves, no de les hores."]
+        ["Ocupació global", "95 hores reservades de 837 disponibles equivalen a un 11,4 %. Les anul·lades no hi sumen hores."],
+        ["Reserves per espai", "Aula Nord té 34 de les 67 reserves confirmades: un 51 % de les reserves, no de les hores."]
       ],
       comparativa: [
         "Compara els espais i consulta el detall",
         "Desplaça’t avall a «Estadístiques» per entendre d’on surten les xifres.",
-        ["Ocupació per espai", "Aula Nord té 29 hores reservades de 279 disponibles: un 10,4 %. Cada espai té el seu propi horari."],
+        ["Ocupació per espai", "Aula Nord té 48 hores reservades de 279 disponibles: un 17,2 %. Cada espai té el seu propi horari."],
         ["Reserves del període", "Consulta per ordre de data l’horari, l’espai, el coordinador i l’estat de cada reserva."]
       ],
       idioma: [
@@ -344,13 +344,13 @@ const languages = {
         "Interpreta la ocupación del mes",
         "Solo el responsable ve «Estadísticas». Mide el uso del tiempo disponible, no cuántas personas han participado.",
         ["Mes", "Elige el período. Deja «Mostrar un ejemplo» desactivado para consultar los datos de la entidad."],
-        ["Ocupación global", "78 horas reservadas de 837 disponibles equivalen al 9,3 %. Las anuladas no suman horas."],
-        ["Reservas por espacio", "Aula Nord tiene 18 de las 45 reservas confirmadas: el 40 % de las reservas, no de las horas."]
+        ["Ocupación global", "95 horas reservadas de 837 disponibles equivalen al 11,4 %. Las anuladas no suman horas."],
+        ["Reservas por espacio", "Aula Nord tiene 34 de las 67 reservas confirmadas: el 51 % de las reservas, no de las horas."]
       ],
       comparativa: [
         "Compara espacios y consulta el detalle",
         "Baja por la página de «Estadísticas» para ver de dónde salen las cifras.",
-        ["Ocupación por espacio", "Aula Nord tiene 29 horas reservadas de 279 disponibles: un 10,4 %. Cada espacio tiene su propio horario."],
+        ["Ocupación por espacio", "Aula Nord tiene 48 horas reservadas de 279 disponibles: un 17,2 %. Cada espacio tiene su propio horario."],
         ["Reservas del período", "Revisa por orden de fecha el horario, el espacio, el coordinador y el estado de cada reserva."]
       ],
       idioma: [
@@ -523,13 +523,13 @@ const languages = {
         "Understand monthly occupancy",
         "Only the manager can view “Statistics”. It measures how much available time was booked, not how many people attended.",
         ["Month", "Select the period. Leave “Show sample data” off to see your organisation’s figures."],
-        ["Overall occupancy", "78 booked hours out of 837 available hours gives 9.3% occupancy. Cancelled bookings don’t add any hours."],
-        ["Bookings per space", "Aula Nord has 18 of the 45 confirmed bookings. That’s 40% of bookings, not of hours."]
+        ["Overall occupancy", "95 booked hours out of 837 available hours gives 11.4% occupancy. Cancelled bookings don’t add any hours."],
+        ["Bookings per space", "Aula Nord has 34 of the 67 confirmed bookings. That’s 51% of bookings, not of hours."]
       ],
       comparativa: [
         "Compare spaces and see the details",
         "Scroll down in “Statistics” to see where the figures come from.",
-        ["Occupancy per space", "Aula Nord was booked for 29 of its 279 available hours: 10.4%. Each space has its own opening hours."],
+        ["Occupancy per space", "Aula Nord was booked for 48 of its 279 available hours: 17.2%. Each space has its own opening hours."],
         ["Bookings in the period", "Check the time, space, coordinator and status of each booking in date order."]
       ],
       idioma: [

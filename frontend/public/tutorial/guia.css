@@ -74,7 +74,8 @@ svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width:
   padding: 0 clamp(20px, 2.3vw, 44px);
   border-bottom: 1px solid var(--line);
 }
-#home { gap: 10px; min-height: 44px; font-size: 1.5rem; font-weight: 700; letter-spacing: -.05em; color: var(--deep); }
+#home { gap: 10px; min-height: 44px; }
+#home img { display: block; width: 138px; height: auto; }
 .brand > span { border-left: 1px solid var(--line); margin-left: 20px; padding-left: 20px; font-weight: 600; }
 .tools { gap: 30px; font-size: .875rem; color: var(--muted); }
 .community { font-weight: 600; }
@@ -259,8 +260,8 @@ dialog::backdrop { background: #0d2339b8; }
   .brand > span, #languages svg { display: none; }
   .top { padding: 0 10px 0 5px; }
   #open-index { margin-right: 1px; }
-  #home { font-size: 1.16rem; gap: 6px; }
-  #home img { width: 29px; height: 29px; }
+  #home { gap: 6px; }
+  #home img { width: 118px; height: auto; }
   #languages { gap: 0; }
   main { padding: 18px 16px 12px; }
   .progress { font-size: .81rem; gap: 12px; }
