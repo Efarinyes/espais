@@ -124,7 +124,8 @@ export function usePush(deps: { api?: PushApi | null; navegador?: NavegadorPush 
       await api!.registrar(sessio.token, subscripcio);
       localStorage.removeItem(CLAU_PUSH_DESACTIVAT);
       estat.value = "actiu";
-    } catch {
+    } catch (err) {
+      console.error("[Push] Excepció activant les notificacions:", err);
       error.value = t("push.errorActivar");
     } finally {
       ocupat.value = false;
@@ -144,7 +145,8 @@ export function usePush(deps: { api?: PushApi | null; navegador?: NavegadorPush 
         await api.cancelar(sessio.token, endpoint);
       }
       estat.value = "inactiu";
-    } catch {
+    } catch (err) {
+      console.error("[Push] Excepció desactivant les notificacions:", err);
       error.value = t("push.errorDesactivar");
     } finally {
       ocupat.value = false;

@@ -60,9 +60,11 @@ export type NavegadorPush = {
 export const navegadorPushKey: InjectionKey<NavegadorPush> = Symbol("navegadorPush");
 
 export function clauPublicaABytes(clau: string): Uint8Array<ArrayBuffer> {
-  const base64 = clau.replace(/-/g, "+").replace(/_/g, "/").padEnd(Math.ceil(clau.length / 4) * 4, "=");
+  const neta = clau.trim();
+  const padLen = (4 - (neta.length % 4)) % 4;
+  const base64 = neta.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat(padLen);
   const text = atob(base64);
-  const bytes = new Uint8Array(new ArrayBuffer(text.length));
+  const bytes = new Uint8Array(text.length);
   for (let i = 0; i < text.length; i += 1) {
     bytes[i] = text.charCodeAt(i);
   }
@@ -128,10 +130,17 @@ export function createNavegadorPush(): NavegadorPush {
 
     async subscriure(clauPublica) {
       const push = await gestor();
-      const opcions = { userVisibleOnly: true, applicationServerKey: clauPublicaABytes(clauPublica) };
+      let opcions;
+      try {
+        opcions = { userVisibleOnly: true, applicationServerKey: clauPublicaABytes(clauPublica) };
+      } catch (err) {
+        console.error("[Push] Error preparant la clau VAPID:", err);
+        throw err;
+      }
       try {
         return aSubscripcio(await push.subscribe(opcions));
       } catch (err) {
+        console.error("[Push] Fallada nativa a subscribe():", err);
         // Una subscripció d’una clau VAPID anterior impedeix crear-ne una de nova.
         const antiga = await push.getSubscription();
         if (!antiga) {
