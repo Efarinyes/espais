@@ -5,6 +5,28 @@ from __future__ import annotations
 import os
 
 
+# El Vite de desenvolupament i l’E2E a localhost no passen pel domini públic.
+_ORIGENS_LOCALS = (
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+    "http://localhost",
+    "http://127.0.0.1",
+)
+
+
+def origens_socket() -> list[str]:
+    """Orígens que poden obrir el Socket.IO del login.
+
+    Darrere del proxy el Host que veu uvicorn no és el del navegador, i
+    Engine.IO rebutja l’Origin si no és en aquesta llista.
+    """
+    origins = list(_ORIGENS_LOCALS)
+    public = origen_public()
+    if public and public not in origins:
+        origins.append(public)
+    return origins
+
+
 def origen_public() -> str:
     raw = os.environ.get("ESPAIS_DOMAIN", "").strip().rstrip("/")
     if not raw:

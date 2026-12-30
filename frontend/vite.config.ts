@@ -35,7 +35,9 @@ const pwa =
           workbox: {
             globPatterns: ["**/*.{js,css,html,svg,ico,webmanifest}"],
             navigateFallback: "index.html",
-            navigateFallbackDenylist: [/^\/api/, /^\/tutorial/],
+            // /correu és la bústia de la demo i /tutorial és una pàgina pròpia.
+            // Si el SW els serveix com a navegació, el router acaba a /iniciar-sessio.
+            navigateFallbackDenylist: [/^\/api/, /^\/correu/, /^\/tutorial/],
             importScripts: [`push-sw.js?v=${versioPush}`],
           },
           devOptions: {

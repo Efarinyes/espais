@@ -16,6 +16,7 @@ from app.adapters.login_challenges import LoginChallengeStore
 from app.adapters.login_socket import LoginHub, bind_login_socket
 from app.adapters.maintenance import run_archived_notification_purge_loop
 from app.adapters.sqlalchemy.schema import bootstrap_session_factory
+from app.adapters.public_origin import origens_socket
 from app.adapters.system import SystemClock
 from app.adapters.tokens import HmacTokenIssuer, session_secret
 from app.adapters.webpush import vapid_config_from_env
@@ -83,7 +84,12 @@ def create_app(
     )
     hub = LoginHub()
     challenges = LoginChallengeStore()
-    sio = socketio.AsyncServer(async_mode="asgi", logger=False, engineio_logger=False)
+    sio = socketio.AsyncServer(
+        async_mode="asgi",
+        logger=False,
+        engineio_logger=False,
+        cors_allowed_origins=origens_socket(),
+    )
     application.state.login_hub = hub
     application.state.login_challenges = challenges
     application.state.sio = sio

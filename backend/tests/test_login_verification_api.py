@@ -181,6 +181,22 @@ def test_la_contrasenya_dolenta_segueix_sent_401_i_sense_canal_no_hi_ha_sessio(s
     assert client.get("/sessio").status_code == 401
 
 
+def test_el_navegador_del_domini_public_obre_el_socket(monkeypatch, sqlite_session_factory) -> None:  # type: ignore[no-untyped-def]
+    monkeypatch.setenv("ESPAIS_DOMAIN", "gestespais.cat")
+    application = create_app(session_factory=sqlite_session_factory)
+    client = TestClient(application.state.asgi)
+    consulta = {"EIO": "4", "transport": "polling"}
+    bo = client.get("/socket.io/", params=consulta, headers={"Origin": "https://gestespais.cat"})
+    assert bo.status_code == 200
+    assert bo.text.startswith("0")
+    dolent = client.get(
+        "/socket.io/",
+        params=consulta,
+        headers={"Origin": "https://atacant.example"},
+    )
+    assert dolent.status_code == 400
+
+
 def _port_lliure() -> int:
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
