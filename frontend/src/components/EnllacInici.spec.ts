@@ -18,7 +18,7 @@ const sessioResp: SessioDto = {
   typology: "associació de veïns",
 };
 
-function muntar(dto?: SessioDto) {
+function muntar(dto?: SessioDto, peu = false) {
   localStorage.clear();
   const pinia = createPinia();
   setActivePinia(pinia);
@@ -33,6 +33,7 @@ function muntar(dto?: SessioDto) {
     ],
   });
   return mount(EnllacInici, {
+    props: { peu },
     attrs: { class: "classe-de-qui-ho-fa-servir" },
     global: { plugins: [pinia, router] },
   });
@@ -49,21 +50,33 @@ describe("EnllacInici", () => {
     expect(muntar({ ...sessioResp, role }).get("a").attributes("href")).toBe("/espais");
   });
 
-  it("és un sol enllaç que mostra el logo i el nom", () => {
+  it("és un sol enllaç amb la marca vectorial en color i negativa", () => {
     const wrapper = muntar();
     expect(wrapper.findAll("a")).toHaveLength(1);
-    expect(wrapper.text()).toBe("Espais");
-    const logo = wrapper.get("a img");
-    expect(logo.attributes("src")).toBe("/icon.svg");
+    expect(wrapper.findAll("img").map((logo) => logo.attributes("src"))).toEqual([
+      "/marca/espais-logotip.svg",
+      "/marca/espais-logotip-blanc.svg",
+    ]);
+    expect(wrapper.get("a").attributes("aria-label")).toBe("Espais, ves a l’inici");
   });
 
-  it("el logo és quadrat i decoratiu: el nom de l’enllaç el dona el text, no la imatge", () => {
-    const logo = muntar().get("img");
-    expect(logo.attributes("width")).toBe(logo.attributes("height"));
-    expect(logo.attributes("alt")).toBe("");
+  it("les dues variants mantenen la proporció del wordmark i són decoratives", () => {
+    for (const logo of muntar().findAll("img")) {
+      expect(logo.attributes("width")).toBe("166");
+      expect(logo.attributes("height")).toBe("49");
+      expect(logo.attributes("alt")).toBe("");
+      expect(logo.attributes("src")).not.toMatch(/^data:/);
+    }
   });
 
-  it("el nom accessible diu on porta, en els tres idiomes, i comença pel text visible", () => {
+  it("identifica el fons invers del peu sense canviar l’enllaç ni el nom accessible", () => {
+    const wrapper = muntar(sessioResp, true);
+    expect(wrapper.get("a").classes()).toContain("enllac-inici--peu");
+    expect(wrapper.get("a").attributes("href")).toBe("/espais");
+    expect(wrapper.get("a").attributes("aria-label")).toBe("Espais, ves a l’inici");
+  });
+
+  it("el nom accessible diu on porta, en els tres idiomes, i comença pel nom de la marca", () => {
     const noms = {
       ca: "Espais, ves a l’inici",
       es: "Espais, ir al inicio",

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Icona from "./Icona.vue";
 import type { FilaReserva } from "../calendari";
 import { t } from "../i18n";
 
@@ -21,8 +22,8 @@ const emit = defineEmits<{
     <div class="flex flex-wrap items-center justify-between gap-4">
       <h2 id="llista-reserves-periode" class="text-base font-semibold">{{ periode }}</h2>
       <div class="flex gap-2">
-        <button class="btn min-h-11" type="button" @click="emit('anterior')">{{ t("comu.anterior") }}</button>
-        <button class="btn min-h-11" type="button" @click="emit('seguent')">{{ t("comu.seguent") }}</button>
+        <button class="btn min-h-11" type="button" @click="emit('anterior')"><Icona nom="enrere" /> {{ t("comu.anterior") }}</button>
+        <button class="btn min-h-11" type="button" @click="emit('seguent')"><Icona nom="endavant" /> {{ t("comu.seguent") }}</button>
       </div>
     </div>
 
@@ -50,7 +51,7 @@ const emit = defineEmits<{
           type="button"
           @click="emit('obrir', fila.id)"
         >
-          {{ t("comu.obre") }}
+          <Icona nom="ull" /> {{ t("comu.obre") }}
         </button>
       </li>
     </ul>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Icona from "./Icona.vue";
 import { computed } from "vue";
 import { RouterLink, useRoute } from "vue-router";
 
@@ -25,6 +26,6 @@ const text = computed(() => tp("avisos.pendents", avisos.noLlegits));
     data-avisos-pendents
   >
     <span class="font-medium">{{ text }}</span>
-    <span class="btn btn-sm shrink-0">{{ t("avisos.obreAvisos") }}</span>
+    <span class="btn btn-sm shrink-0"><Icona nom="campana" /> {{ t("avisos.obreAvisos") }}</span>
   </RouterLink>
 </template>

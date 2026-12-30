@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Icona from "../components/Icona.vue";
 import { RouterLink } from "vue-router";
 
 import { useVerificarCorreu } from "../composables/useVerificarCorreu";
@@ -37,14 +38,14 @@ const {
       type="button"
       @click="demanarEnllacNou"
     >
-      {{ t("recuperar.enllacNou") }}
+      <Icona nom="correu" /> {{ t("recuperar.enllacNou") }}
     </button>
 
     <template v-if="pas === 'fet'">
       <div class="alert alert-success mt-6" role="status">
         <span>{{ missatge }}</span>
       </div>
-      <RouterLink class="btn btn-primary min-h-11 w-full mt-4" to="/iniciar-sessio">{{ t("comu.inicia") }}</RouterLink>
+      <RouterLink class="btn btn-primary min-h-11 w-full mt-4" to="/iniciar-sessio"><Icona nom="entra" /> {{ t("comu.inicia") }}</RouterLink>
     </template>
 
     <template v-else>
@@ -54,7 +55,7 @@ const {
 
       <form v-if="pas === 'confirmar' && !enllacInvalid" class="mt-6" @submit.prevent="confirmar">
         <button class="btn btn-primary min-h-11 w-full" type="submit" :disabled="enviant">
-          {{ enviant ? t("verificar.activant") : t("verificar.activa") }}
+          <Icona nom="comprova" /> {{ enviant ? t("verificar.activant") : t("verificar.activa") }}
         </button>
       </form>
 
@@ -75,12 +76,12 @@ const {
           <p v-if="errorsCamp.email" id="email-error" class="text-error" role="alert">{{ errorsCamp.email }}</p>
         </fieldset>
         <button class="btn btn-primary min-h-11 w-full" type="submit" :disabled="enviant">
-          {{ enviant ? t("camp.enviant") : t("recuperar.envia") }}
+          <Icona nom="correu" /> {{ enviant ? t("camp.enviant") : t("recuperar.envia") }}
         </button>
       </form>
 
       <p class="mt-6">
-        <RouterLink class="link link-primary" to="/iniciar-sessio">{{ t("recuperar.tornaLogin") }}</RouterLink>
+        <RouterLink class="link link-primary" to="/iniciar-sessio"><Icona nom="enrere" /> {{ t("recuperar.tornaLogin") }}</RouterLink>
       </p>
     </template>
   </main>

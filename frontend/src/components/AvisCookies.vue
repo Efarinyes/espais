@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Icona from "./Icona.vue";
 import { RouterLink } from "vue-router";
 
 import { useAvisCookies } from "../composables/useAvisCookies";
@@ -24,9 +25,9 @@ const { visible, tancar } = useAvisCookies();
       </div>
       <div class="flex w-full shrink-0 flex-col gap-2 sm:flex-row md:w-auto">
         <RouterLink class="btn btn-outline min-h-11 w-full md:w-auto" to="/politica-de-cookies">
-          {{ t("comu.politicaCookies") }}
+          <Icona nom="ajuda" /> {{ t("comu.politicaCookies") }}
         </RouterLink>
-        <button class="btn btn-primary min-h-11 w-full md:w-auto" type="button" @click="tancar">{{ t("comu.cookies.tancaAvis") }}</button>
+        <button class="btn btn-primary min-h-11 w-full md:w-auto" type="button" @click="tancar"><Icona nom="tanca" /> {{ t("comu.cookies.tancaAvis") }}</button>
       </div>
     </div>
   </section>

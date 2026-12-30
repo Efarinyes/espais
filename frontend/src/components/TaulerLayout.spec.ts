@@ -188,10 +188,22 @@ describe("TaulerLayout", () => {
     const { wrapper } = await muntar("/espais");
     const titol = wrapper.get("#grup-administracio");
     expect(titol.element.tagName).toBe("P");
-    expect(titol.classes()).toEqual(expect.arrayContaining(["font-semibold", "uppercase", "text-primary"]));
+    expect(titol.classes()).toEqual(expect.arrayContaining(["tauler-menu__titol-grup", "font-semibold", "uppercase"]));
     expect(titol.classes()).not.toContain("text-base-content/70");
     expect(titol.find("a, button").exists()).toBe(false);
     expect(titol.text()).toBe("Administració");
+  });
+
+  it("les icones del menú són decoratives i conserven els textos dels enllaços", async () => {
+    const { wrapper } = await muntar("/espais");
+    const nav = wrapper.get("nav[aria-label='Navegació']");
+    for (const accio of nav.findAll("a, button")) {
+      expect(accio.text()).not.toBe("");
+      const icona = accio.get("svg");
+      expect(icona.attributes("aria-hidden")).toBe("true");
+      expect(icona.attributes("focusable")).toBe("false");
+      expect(icona.find("title").exists()).toBe(false);
+    }
   });
 
   it("surt de la sessió des del lateral", async () => {

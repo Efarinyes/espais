@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Icona from "../components/Icona.vue";
 import { computed } from "vue";
 import { RouterLink } from "vue-router";
 
@@ -17,14 +18,14 @@ const llistaAmpla = computed(() => !error.value && !carregant.value && espais.va
 
 <template>
   <main class="w-full" :class="llistaAmpla ? '' : 'max-w-xl'">
-    <div class="flex flex-wrap items-center justify-between gap-3">
+    <div class="espais-capcalera flex flex-wrap items-center justify-between gap-3">
       <h1 class="titol-pantalla">{{ t("espais.titol", { entitat: sessio.entityName }) }}</h1>
       <RouterLink
         v-if="esResponsable && espais.length > 0 && !carregant && !error"
         class="btn btn-primary min-h-11"
         to="/espais/nou"
       >
-        {{ t("espais.afegeix") }}
+        <Icona nom="mes" /> {{ t("espais.afegeix") }}
       </RouterLink>
     </div>
 
@@ -38,7 +39,7 @@ const llistaAmpla = computed(() => !error.value && !carregant.value && espais.va
         <template v-if="esResponsable">
           <h2 id="buit-espais" class="card-title">{{ t("espais.buit.titolResponsable") }}</h2>
           <p>{{ t("espais.buit.textResponsable") }}</p>
-          <RouterLink class="btn btn-primary min-h-11" to="/espais/nou">{{ t("espais.buit.definirPrimer") }}</RouterLink>
+          <RouterLink class="btn btn-primary min-h-11" to="/espais/nou"><Icona nom="mes" /> {{ t("espais.buit.definirPrimer") }}</RouterLink>
         </template>
         <template v-else>
           <h2 id="buit-espais" class="card-title">{{ t("espais.buit.titolCoordinador") }}</h2>
@@ -47,7 +48,7 @@ const llistaAmpla = computed(() => !error.value && !carregant.value && espais.va
       </div>
     </section>
 
-    <ul v-else class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 items-stretch">
+    <ul v-else class="espais-llista mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 items-stretch">
       <EspaiTargeta
         v-for="espai in espais"
         :key="espai.id"

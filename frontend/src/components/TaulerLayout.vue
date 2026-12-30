@@ -3,6 +3,7 @@ import { computed, onMounted, ref } from "vue";
 import { RouterView } from "vue-router";
 
 import AvisosPendents from "./AvisosPendents.vue";
+import Icona from "./Icona.vue";
 import TaulerMenu from "./TaulerMenu.vue";
 import { useMenuMobil } from "../composables/useMenuMobil";
 import { useSincronitzaPush } from "../composables/usePush";
@@ -32,12 +33,12 @@ const { obert, alternar, tancar } = useMenuMobil(contingut, boto, panell);
 
 <template>
   <p v-if="!sessio.confirmada" class="px-4 py-6" role="status">{{ t("comu.verificantSessio") }}</p>
-  <div v-else class="w-full px-4 py-6 lg:flex lg:items-start lg:gap-8">
-    <aside v-if="sessio.iniciada" class="mb-6 lg:mb-0 lg:w-60 lg:shrink-0">
+  <div v-else class="tauler-layout w-full lg:flex lg:items-start">
+    <aside v-if="sessio.iniciada" class="tauler-layout__lateral">
       <div class="lg:hidden">
         <button
           ref="boto"
-          class="flex w-full min-h-11 cursor-pointer items-center justify-between gap-3 rounded-box bg-base-100 px-4 py-3 text-start font-semibold shadow-sm"
+          class="tauler-layout__obre flex w-full min-h-11 cursor-pointer items-center justify-between gap-3 px-4 py-3 text-start font-semibold"
           type="button"
           data-obre-menu
           :aria-expanded="obert"
@@ -85,7 +86,7 @@ const { obert, alternar, tancar } = useMenuMobil(contingut, boto, panell);
             <div class="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-base-content/10 px-4" data-capcalera-menu>
               <p class="min-w-0 truncate font-semibold">{{ sessio.entityName }}</p>
               <button class="btn btn-ghost min-h-11 shrink-0" type="button" data-tanca-menu @click="tancar()">
-                {{ t("comu.tanca") }}
+                <Icona nom="tanca" />{{ t("comu.tanca") }}
               </button>
             </div>
             <div class="min-h-0 flex-1 overflow-y-auto" data-cos-menu>
@@ -94,7 +95,7 @@ const { obert, alternar, tancar } = useMenuMobil(contingut, boto, panell);
           </div>
         </div>
       </Transition>
-      <div class="hidden lg:block rounded-box bg-base-100 shadow-sm">
+      <div class="tauler-layout__menu hidden lg:block">
         <TaulerMenu />
       </div>
     </aside>
@@ -106,6 +107,52 @@ const { obert, alternar, tancar } = useMenuMobil(contingut, boto, panell);
 </template>
 
 <style scoped>
+.tauler-layout {
+  max-width: 1512px;
+  margin-inline: auto;
+  padding: 18px 16px 26px;
+  gap: 34px;
+}
+
+.tauler-layout__lateral {
+  min-width: 0;
+  margin-bottom: 26px;
+}
+
+.tauler-layout__obre,
+.tauler-layout__menu {
+  border: 1px solid color-mix(in srgb, var(--color-base-content) 13%, transparent);
+  border-radius: 12px;
+  background: var(--color-raised);
+  box-shadow: none;
+}
+
+.tauler-layout__menu {
+  overflow: hidden;
+}
+
+.tauler-layout__obre {
+  border-radius: 10px;
+}
+
+@media (min-width: 601px) {
+  .tauler-layout {
+    padding: 22px 20px 30px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .tauler-layout {
+    padding: 32px 36px 40px;
+  }
+
+  .tauler-layout__lateral {
+    width: 230px;
+    flex-shrink: 0;
+    margin-bottom: 0;
+  }
+}
+
 .calaix-enter-active .calaix-fons,
 .calaix-leave-active .calaix-fons {
   transition: opacity 180ms ease;

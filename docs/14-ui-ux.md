@@ -24,6 +24,8 @@ Els hex complets, el mode fosc i els semàntics són a [`ux/colors/PROPOSTA-PALE
 
 Contrast WCAG AA en text normal. Focus visible. Labels lligades als inputs. Errors al costat del camp, no només toast.
 
+**Proposta visual adoptada (2026-12-30).** L’ADR [0029](adr/0029-proposta-visual-identitat.md) esmena la correspondència de superfícies de l’ADR 0020: capçal, lateral, targetes i gràfics fan servir `raised`, i els títols del contingut, `base-content`. No canvien els hex, les paletes ni els colors del calendari. Vores decoratives fines, fons suaus derivats dels tokens, radi de 12 px i ombra lleu; camps amb vora `base-300` i focus `heading`. El logotip és el vector en minúscules de la proposta, amb versió negativa segons el fons (capçal o peu); favicon i icones de la PWA es mantenen. Les icones dels botons són SVG locals decoratius amb `currentColor`: el text, l’ordre, la destinació i els noms accessibles es conserven. Els estils s’apliquen a classes estables de component, no als selectors estructurals de la capa de revisió del ZIP.
+
 **Peu de pàgina.** Fa servir `bg-neutral` i `text-neutral-content`, que ja existeixen als vuit temes (sense hex ni token nous). És l’únic parell que el separa dels fons de pàgina (`base-100` / `base-200`) en tots els temes: entre 11,2 i 15,2 : 1 de contrast amb aquests dos fons, i el mateix rang (11,2 a 15,2 : 1) per al text sobre el peu. `primary` no serveix: a «Camps i cereals» només arriba a 1,9 : 1 i a «Cítrics i sol» a 4,3 : 1. En clar, el peu és el to fosc del tema; en fosc, el to clar. El focus dels enllaços del peu és un contorn `neutral-content`, perquè el color de focus general (`--color-heading`) no es veuria sobre el peu.
 
 ## Pantalles clau

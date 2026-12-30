@@ -108,6 +108,42 @@ describe("CalendariModal", () => {
     wrapper.unmount();
   });
 
+  it("les icones del detall conserven els noms visibles i els esdeveniments dels controls", async () => {
+    const modal: ModalCalendari = { tipus: "detall", reserva };
+    const wrapper = mount(CalendariModal, { props: { ...base, modal } });
+    const botons = wrapper.findAll("button");
+    expect(botons.map((boto) => boto.text())).toEqual([
+      "Canvia l’horari", "Tanca", "Desa les persones previstes", "Anul·la",
+    ]);
+    for (const boto of botons) {
+      expect(boto.get("svg").attributes("aria-hidden")).toBe("true");
+      expect(boto.get("svg").attributes("focusable")).toBe("false");
+      expect(boto.attributes("aria-label")).toBeUndefined();
+    }
+    await botons[0]!.get("svg").trigger("click");
+    await botons[1]!.get("svg").trigger("click");
+    await wrapper.get("form").trigger("submit");
+    await botons[3]!.get("svg").trigger("click");
+    expect(wrapper.emitted("canviarHorari")).toHaveLength(1);
+    expect(wrapper.emitted("tancar")).toHaveLength(1);
+    expect(wrapper.emitted("desar")).toHaveLength(1);
+    expect(wrapper.emitted("demanarAnulacio")).toHaveLength(1);
+    wrapper.unmount();
+  });
+
+  it("les opcions de durada continuen només amb text i emeten la mateixa durada", async () => {
+    const modal: ModalCalendari = {
+      tipus: "crear",
+      franja: { starts_at: reserva.starts_at, ends_at: reserva.ends_at },
+    };
+    const wrapper = mount(CalendariModal, { props: { ...base, modal } });
+    const durada = wrapper.get("button[aria-pressed='true']");
+    expect(durada.find("svg").exists()).toBe(false);
+    await durada.trigger("click");
+    expect(wrapper.emitted("triarDurada")).toEqual([[60]]);
+    wrapper.unmount();
+  });
+
   it("el responsable veu si el coordinador encara no ha llegit l’avís", () => {
     const modal: ModalCalendari = {
       tipus: "detall",

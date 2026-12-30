@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Icona from "../components/Icona.vue";
 import { computed, nextTick, ref, watch } from "vue";
 import { RouterLink, useRoute } from "vue-router";
 
@@ -108,14 +109,14 @@ watch([espaiDestacat, resum], () => void desplaçaAEspai(), { immediate: true, f
       >
         <h2 id="buit-espais-analisi" class="text-lg font-semibold">{{ t("analisi.senseEspais.titol") }}</h2>
         <p class="mt-2">{{ t("analisi.senseEspais.text") }}</p>
-        <RouterLink class="btn btn-primary mt-4 min-h-11" to="/espais/nou">{{ t("espais.buit.definirPrimer") }}</RouterLink>
+        <RouterLink class="btn btn-primary mt-4 min-h-11" to="/espais/nou"><Icona nom="mes" /> {{ t("espais.buit.definirPrimer") }}</RouterLink>
       </section>
 
       <template v-else>
         <AnalisiIndicadors :resum="resum" :colors="colorsEspais" />
 
         <div class="@container mt-8">
-          <div class="grid gap-10 @2xl:grid-cols-2 @2xl:gap-12">
+          <div class="analisi-grafics grid gap-10 @2xl:grid-cols-2 @2xl:gap-12">
             <OcupacioGlobal :resum="resum" />
             <RepartimentReserves :resum="resum" :colors="colorsEspais" />
           </div>
@@ -128,7 +129,7 @@ watch([espaiDestacat, resum], () => void desplaçaAEspai(), { immediate: true, f
           <p class="mt-2">
             {{ t("analisi.periodeBuit.text") }}
           </p>
-          <RouterLink class="btn btn-outline mt-4 min-h-11" to="/calendari">{{ t("menu.calendari") }}</RouterLink>
+          <RouterLink class="btn btn-outline mt-4 min-h-11" to="/calendari"><Icona nom="calendari" /> {{ t("menu.calendari") }}</RouterLink>
         </section>
         <ReservesPeriode v-else :reserves="reserves" :colors="colorsEspais" />
       </template>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Icona from "../components/Icona.vue";
 import FinestresDisponibilitat from "../components/FinestresDisponibilitat.vue";
 import { useEditaEspai } from "../composables/useEditaEspai";
 import { t } from "../i18n";
@@ -69,7 +70,7 @@ const { camps, dies, errorsCamp, errorGlobal, carregant, enviant, trobat, enviar
       </fieldset>
 
       <button class="btn btn-primary min-h-11 w-full" type="submit" :disabled="enviant">
-        {{ enviant ? t("espais.desant") : t("espais.edita.desa") }}
+        <Icona nom="desa" /> {{ enviant ? t("espais.desant") : t("espais.edita.desa") }}
       </button>
     </form>
   </main>

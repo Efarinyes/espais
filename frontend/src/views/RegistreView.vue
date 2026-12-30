@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Icona from "../components/Icona.vue";
 import { RouterLink } from "vue-router";
 
 import { useRegistre } from "../composables/useRegistre";
@@ -28,13 +29,13 @@ const { camps, idiomaEntitat, errorsCamp, errorGlobal, enviant, reenviant, pende
         <span>{{ missatge }}</span>
       </div>
       <button class="btn btn-primary min-h-11 w-full mt-4" type="button" :disabled="reenviant" @click="reenviar">
-        {{ reenviant ? t("camp.enviant") : t("registre.reenvia") }}
+        <Icona nom="correu" /> {{ reenviant ? t("camp.enviant") : t("registre.reenvia") }}
       </button>
       <p class="mt-6">
-        <RouterLink class="link link-primary" to="/verificar">{{ t("registre.teEnllac") }}</RouterLink>
+        <RouterLink class="link link-primary" to="/verificar"><Icona nom="comprova" /> {{ t("registre.teEnllac") }}</RouterLink>
       </p>
       <p class="mt-3">
-        <RouterLink class="link link-primary" to="/iniciar-sessio">{{ t("registre.jaVerificat") }}</RouterLink>
+        <RouterLink class="link link-primary" to="/iniciar-sessio"><Icona nom="entra" /> {{ t("registre.jaVerificat") }}</RouterLink>
       </p>
     </template>
 
@@ -122,12 +123,12 @@ const { camps, idiomaEntitat, errorsCamp, errorGlobal, enviant, reenviant, pende
       </fieldset>
 
       <button class="btn btn-primary min-h-11 w-full" type="submit" :disabled="enviant">
-        {{ enviant ? t("registre.registrant") : t("registre.registra") }}
+        <Icona nom="convida" /> {{ enviant ? t("registre.registrant") : t("registre.registra") }}
       </button>
     </form>
 
     <p class="mt-6">
-      <RouterLink class="link link-primary" to="/iniciar-sessio">{{ t("registre.jaTensCompte") }}</RouterLink>
+      <RouterLink class="link link-primary" to="/iniciar-sessio"><Icona nom="entra" /> {{ t("registre.jaTensCompte") }}</RouterLink>
     </p>
   </main>
 </template>

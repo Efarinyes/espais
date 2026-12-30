@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Icona from "../components/Icona.vue";
 import { useAcceptaInvitacio } from "../composables/useAcceptaInvitacio";
 import { t } from "../i18n";
 
@@ -56,7 +57,7 @@ const { preview, carregant, errorCarrega, camps, errorsCamp, errorGlobal, envian
           <p v-if="errorsCamp.password" id="password-error" class="text-error" role="alert">{{ errorsCamp.password }}</p>
         </fieldset>
         <button class="btn btn-primary min-h-11 w-full" type="submit" :disabled="enviant">
-          {{ enviant ? t("invitacio.acceptant") : t("invitacio.accepta") }}
+          <Icona nom="comprova" /> {{ enviant ? t("invitacio.acceptant") : t("invitacio.accepta") }}
         </button>
       </form>
     </template>

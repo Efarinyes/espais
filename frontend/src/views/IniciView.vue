@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Icona from "../components/Icona.vue";
 import { watch } from "vue";
 import { useRouter } from "vue-router";
 
@@ -36,7 +37,7 @@ watch(() => [sessio.iniciada, sessio.confirmada, sessio.role] as const, anarSiCa
   <section v-if="sessio.iniciada && !sessio.confirmada" class="mx-auto w-full max-w-md px-4 py-10">
     <h1 class="titol-pantalla">{{ t("inici.sessioNoVerificada") }}</h1>
     <p class="mt-2 text-base-content/80">{{ t("inici.sessioNoVerificadaText") }}</p>
-    <button class="btn btn-primary mt-6 min-h-11" type="button" @click="reintentar">{{ t("inici.reintenta") }}</button>
+    <button class="btn btn-primary mt-6 min-h-11" type="button" @click="reintentar"><Icona nom="actualitza" /> {{ t("inici.reintenta") }}</button>
   </section>
   <LandingPage v-else-if="!sessio.iniciada" />
 </template>

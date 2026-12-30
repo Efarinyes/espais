@@ -40,7 +40,7 @@ function classeEstat(reserva: ReservaDto): string {
 <template>
   <section class="mt-10" aria-labelledby="llista-periode">
     <h2 id="llista-periode" class="text-lg font-semibold">{{ t("analisi.periode.titol") }}</h2>
-    <table class="mt-2 w-full text-start" data-reserves-periode>
+    <table class="taula-dades mt-2 w-full text-start" data-reserves-periode>
       <caption class="sr-only">
         {{ t("analisi.periode.caption") }}
       </caption>

@@ -90,7 +90,13 @@ async function waitFor(expression, label, timeout = 20000) {
     }
     await sleep(200);
   }
-  throw new Error(`temps exhaurit: ${label}`);
+  const estat = await ev(`JSON.stringify({
+    ruta: location.pathname + location.search,
+    tema: document.documentElement.dataset.theme,
+    capcalera: document.querySelector(".sx__calendar-header")?.textContent,
+    reserves: document.querySelectorAll(".sx__time-grid-event-title").length
+  })`).catch(() => "sense diagnòstic");
+  throw new Error(`temps exhaurit: ${label}; ${estat}`);
 }
 
 async function go(url) {
@@ -143,10 +149,10 @@ async function desarCaptura(nom, params) {
   console.log(`captura ${ruta}`);
 }
 
-async function captura(nom) {
+async function assegurarSetmana() {
   const vista = await ev(`document.querySelector(".sx__view-selection-selected-item")?.textContent || ""`);
   if (vista && !vista.includes("Setmana")) {
-    await ev(`document.querySelector(".sx__view-selection")?.click(), true`);
+    await ev(`document.querySelector(".sx__view-selection-selected-item")?.click(), true`);
     await sleep(250);
     await ev(`(() => {
       const item = [...document.querySelectorAll(".sx__view-selection-item")].find((el) => el.textContent.includes("Setmana"));
@@ -155,6 +161,10 @@ async function captura(nom) {
     })()`);
     await sleep(700);
   }
+}
+
+async function captura(nom) {
+  await assegurarSetmana();
   await ev(`(() => {
     const cal = document.querySelector(".calendari-espais");
     if (cal) cal.scrollTop = 0;
@@ -355,8 +365,9 @@ try {
   await send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 1800, deviceScaleFactor: 1, mobile: false });
 
   await entra(`responsable.${sufix}@example.com`);
-  await go(`${APP}/calendari`);
+  await go(`${APP}/calendari?data=2026-11-16`);
   await waitFor("!!document.querySelector('#coordinador-calendari')", "desplegable del responsable");
+  await assegurarSetmana();
   await waitFor(
     "document.querySelectorAll('.sx__time-grid-event-title').length >= 7",
     "les set reserves són a la graella",
@@ -438,14 +449,14 @@ try {
     "document.querySelectorAll('.sx__time-grid-event-title').length === 2",
     "el filtre de Sala Pilars deixa 2 reserves",
   );
-  await go(`${APP}/calendari?vista=llista`);
+  await go(`${APP}/calendari?data=2026-11-16&vista=llista`);
   await waitFor("document.querySelectorAll('li').length >= 7", "la llista mostra les reserves");
   const llista = String(await ev("document.querySelector('#contingut').innerText")).replace(/\u202f/g, " ").replace(/\./g, ":");
   check(llista.includes("Sala Croses") && llista.includes("17:30") && llista.includes("19:00"), "la llista situa Croses a la tarda");
   check(llista.includes("Sala Manilles") && llista.includes("18:00") && llista.includes("19:30"), "la llista situa Manilles al seu horari");
   check(llista.includes("Sala Pilars") && llista.includes("11:00") && llista.includes("12:30"), "la llista situa Pilars al matí");
   check(llista.includes("Josep Oriol") && llista.includes("Oriol Ferrer") && llista.includes("Núria Serra"), "la llista diu qui ha reservat");
-  await go(`${APP}/calendari`);
+  await go(`${APP}/calendari?data=2026-11-16`);
   await waitFor("!!document.querySelector('#coordinador-calendari')", "el calendari torna a la graella");
   await waitFor("document.querySelectorAll('.sx__time-grid-event-title').length >= 7", "la graella torna a tenir les set", 25000);
 
@@ -463,6 +474,8 @@ try {
     "(document.documentElement.getAttribute('data-theme') || '').endsWith('-dark')",
     "el mode fosc s’aplica",
   );
+  await waitFor("!!document.querySelector('.sx__view-selection-selected-item')", "la vista en mode fosc");
+  await assegurarSetmana();
   await waitFor("document.querySelectorAll('.sx__time-grid-event-title').length >= 7", "el fosc torna a pintar les reserves", 25000);
   const colorsFosc = await ev(`(() => {
     return [...document.querySelectorAll('.llegenda-calendari[aria-label=Sales] li')].map((li) => getComputedStyle(li.querySelector('.llegenda-calendari__mostra')).backgroundColor);
@@ -489,7 +502,7 @@ try {
   const colorsResponsable = Object.fromEntries(llegendaSales.map((s) => [s.nom, s.color]));
   for (const persona of [josep, oriol, nuria]) {
     await entra(persona.email);
-    await go(`${APP}/calendari`);
+    await go(`${APP}/calendari?data=2026-11-16`);
     await waitFor("location.pathname === '/calendari'", "calendari del coordinador");
     await waitFor(
       "document.querySelector('#contingut') && document.querySelector('#contingut').textContent.includes('Les meves reserves')",
@@ -544,6 +557,10 @@ try {
   console.error(amaga(error.stack || error.message));
   if (passos.length) console.error(passos.join("\n"));
 } finally {
+  if (ws?.readyState === WebSocket.OPEN) {
+    await Promise.race([send("Browser.close").catch(() => {}), sleep(3000)]);
+  }
+  ws?.close();
   proc.kill();
   await sleep(400);
   for (let i = 0; i < 5; i += 1) {

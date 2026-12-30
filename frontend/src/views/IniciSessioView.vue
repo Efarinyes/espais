@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Icona from "../components/Icona.vue";
 import { RouterLink } from "vue-router";
 
 import { useIniciSessio } from "../composables/useIniciSessio";
@@ -34,7 +35,7 @@ const {
       <span>{{ errorGlobal }}</span>
     </div>
     <p v-if="calVerificar" class="mt-4">
-      <RouterLink class="link link-primary" to="/verificar">{{ t("login.reenviaVerificacio") }}</RouterLink>
+      <RouterLink class="link link-primary" to="/verificar"><Icona nom="correu" /> {{ t("login.reenviaVerificacio") }}</RouterLink>
     </p>
 
     <form v-if="pas === 'credencials'" class="mt-6 space-y-4" @submit.prevent="enviar">
@@ -71,7 +72,7 @@ const {
       </fieldset>
 
       <button class="btn btn-primary min-h-11 w-full" type="submit" :disabled="enviant">
-        {{ enviant ? t("login.entrant") : t("login.entra") }}
+        <Icona nom="entra" /> {{ enviant ? t("login.entrant") : t("login.entra") }}
       </button>
     </form>
 
@@ -101,17 +102,17 @@ const {
       </fieldset>
 
       <button class="btn btn-primary min-h-11 w-full" type="submit" :disabled="enviant || !codiRebut || calTornar">
-        {{ enviant ? t("login.verificant") : t("login.verifica") }}
+        <Icona nom="comprova" /> {{ enviant ? t("login.verificant") : t("login.verifica") }}
       </button>
-      <button class="btn btn-ghost min-h-11 w-full" type="button" @click="tornar">{{ t("login.tornaComencar") }}</button>
+      <button class="btn btn-ghost min-h-11 w-full" type="button" @click="tornar"><Icona nom="enrere" /> {{ t("login.tornaComencar") }}</button>
     </form>
 
     <template v-if="pas === 'credencials'">
       <p class="mt-6">
-        <RouterLink class="link link-primary" to="/recuperar">{{ t("login.oblidada") }}</RouterLink>
+        <RouterLink class="link link-primary" to="/recuperar"><Icona nom="clau" /> {{ t("login.oblidada") }}</RouterLink>
       </p>
       <p class="mt-3">
-        <RouterLink class="link link-primary" to="/registre">{{ t("login.registraNova") }}</RouterLink>
+        <RouterLink class="link link-primary" to="/registre"><Icona nom="convida" /> {{ t("login.registraNova") }}</RouterLink>
       </p>
     </template>
   </main>

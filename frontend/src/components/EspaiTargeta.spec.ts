@@ -98,6 +98,19 @@ describe("EspaiTargeta", () => {
     expect(wrapper.get('a[href="/analisi#espai-s1"]').text()).toBe("Estadístiques");
   });
 
+  it("afegeix icones decoratives sense crear controls ni enllaços imbricats", () => {
+    const wrapper = muntar(base, true, "Calendari", true);
+    expect(wrapper.findAll("a")).toHaveLength(3);
+    expect(wrapper.findAll("button")).toHaveLength(0);
+    expect(wrapper.findAll("a a")).toHaveLength(0);
+    expect(wrapper.findAll("svg")).toHaveLength(3);
+    for (const icona of wrapper.findAll("svg")) {
+      expect(icona.attributes("aria-hidden")).toBe("true");
+      expect(icona.attributes("focusable")).toBe("false");
+    }
+    expect(wrapper.get('a[href="/calendari"]').attributes("aria-label")).toBe("Calendari, Sala Pau Casals");
+  });
+
   it("no mostra Editar si no es pot editar", () => {
     const wrapper = muntar(base, false);
     expect(wrapper.text()).not.toContain("Editar");

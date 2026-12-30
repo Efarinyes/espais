@@ -14,7 +14,7 @@ function ambNouHorari(avis: AvisEnviatDto): boolean {
 </script>
 
 <template>
-  <table class="w-full text-start" data-avisos-taula>
+  <table class="taula-dades w-full text-start" data-avisos-taula>
     <caption class="sr-only">
       {{ t("enviats.taula.caption") }}
     </caption>

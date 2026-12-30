@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Icona from "../components/Icona.vue";
 import { useConvidaCoordinador } from "../composables/useConvidaCoordinador";
 import { t } from "../i18n";
 
@@ -35,7 +36,7 @@ const { camps, errorsCamp, errorGlobal, enviant, enllacComplet, copiat, avis, en
         <p v-if="errorsCamp.email" id="email-error" class="text-error" role="alert">{{ errorsCamp.email }}</p>
       </fieldset>
       <button class="btn btn-primary min-h-11 w-full" type="submit" :disabled="enviant">
-        {{ enviant ? t("convida.creant") : t("convida.crear") }}
+        <Icona nom="convida" /> {{ enviant ? t("convida.creant") : t("convida.crear") }}
       </button>
     </form>
 
@@ -45,7 +46,7 @@ const { camps, errorsCamp, errorGlobal, enviant, enllacComplet, copiat, avis, en
         <label class="sr-only" for="accept_url">{{ t("convida.enllacEtiqueta") }}</label>
         <input id="accept_url" class="input w-full min-h-11" :value="enllacComplet" readonly />
         <button class="btn btn-outline min-h-11" type="button" @click="copiarEnllac">
-          {{ copiat ? t("convida.copiat") : t("convida.copia") }}
+          <Icona nom="copia" /> {{ copiat ? t("convida.copiat") : t("convida.copia") }}
         </button>
       </div>
     </section>

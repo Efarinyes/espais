@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Icona from "../components/Icona.vue";
 import { ref } from "vue";
 
 import { IDIOMES, NOM_IDIOMA, esIdioma, t, type Idioma } from "../i18n";
@@ -58,7 +59,7 @@ async function desar() {
       <p v-if="error" class="text-error" role="alert">{{ error }}</p>
       <p v-else-if="desat" class="text-success" role="status">{{ t("idioma.desat") }}</p>
       <button class="btn btn-primary min-h-11 w-full" type="submit" :disabled="enviant">
-        {{ enviant ? t("idioma.desant") : t("idioma.desa") }}
+        <Icona nom="desa" /> {{ enviant ? t("idioma.desant") : t("idioma.desa") }}
       </button>
     </form>
   </main>

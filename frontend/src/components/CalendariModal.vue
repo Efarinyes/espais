@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Icona from "./Icona.vue";
 import { computed, onMounted, onUnmounted, ref } from "vue";
 
 import { etiquetaDurada } from "../calendari";
@@ -199,7 +200,7 @@ onUnmounted(() => {
         />
       </label>
       <p class="mt-4 font-medium">{{ t("modal.durada") }}</p>
-      <div class="mt-2 flex flex-wrap gap-2" role="group" :aria-label="t('modal.durada')">
+      <div class="selector-vista mt-2 flex flex-wrap gap-2" role="group" :aria-label="t('modal.durada')">
         <button
           v-for="minuts in durades"
           :key="minuts"
@@ -224,10 +225,10 @@ onUnmounted(() => {
       <p v-else-if="nova.resum" class="mt-4">{{ nova.resum }}</p>
       <div class="modal-action">
         <button class="btn btn-ghost min-h-11" type="button" :disabled="enviant" @click="emit('tancar')">
-          {{ t("comu.cancela") }}
+          <Icona nom="cancela" /> {{ t("comu.cancela") }}
         </button>
         <button class="btn btn-primary min-h-11" type="submit" :disabled="enviant || !nova.valida">
-          {{ enviant ? t("modal.reservant") : t("modal.reserva") }}
+          <Icona nom="calendari" /> {{ enviant ? t("modal.reservant") : t("modal.reserva") }}
         </button>
       </div>
     </form>
@@ -241,7 +242,7 @@ onUnmounted(() => {
       <p class="py-4">{{ resumPendent }}</p>
       <p v-if="errorDetall" class="text-error" role="alert">{{ errorDetall }}</p>
       <p class="font-medium">{{ t("modal.durada") }}</p>
-      <div class="mt-2 flex flex-wrap gap-2" role="group" :aria-label="t('modal.durada')">
+      <div class="selector-vista mt-2 flex flex-wrap gap-2" role="group" :aria-label="t('modal.durada')">
         <button
           v-for="minuts in durades"
           :key="minuts"
@@ -263,10 +264,10 @@ onUnmounted(() => {
       <p v-if="avisAforament" class="mt-2 text-sm" data-avis-aforament>{{ avisAforament }}</p>
       <div class="modal-action">
         <button class="btn btn-ghost min-h-11" type="button" :disabled="enviant" @click="emit('tancar')">
-          {{ t("comu.cancela") }}
+          <Icona nom="cancela" /> {{ t("comu.cancela") }}
         </button>
         <button class="btn btn-primary min-h-11" type="submit" :disabled="enviant">
-          {{ enviant ? t("modal.reservant") : t("modal.confirma") }}
+          <Icona nom="comprova" /> {{ enviant ? t("modal.reservant") : t("modal.confirma") }}
         </button>
       </div>
     </form>
@@ -323,7 +324,7 @@ onUnmounted(() => {
           :disabled="enviantReprogramacio"
           @click="emit('canviarHorari')"
         >
-          {{ enviantReprogramacio ? t("modal.canviant") : t("modal.canviaHorari") }}
+          <Icona nom="rellotge" /> {{ enviantReprogramacio ? t("modal.canviant") : t("modal.canviaHorari") }}
         </button>
       </section>
       <CampPersonesPrevistes
@@ -338,7 +339,7 @@ onUnmounted(() => {
       <p v-if="avisAforament" class="mt-2 text-sm" data-avis-aforament>{{ avisAforament }}</p>
       <div class="modal-action flex-wrap gap-2">
         <button class="btn btn-ghost min-h-11" type="button" :disabled="enviantAssistencia" @click="emit('tancar')">
-          {{ t("comu.tanca") }}
+          <Icona nom="tanca" /> {{ t("comu.tanca") }}
         </button>
         <button
           v-if="potRegistrarAssistencia"
@@ -346,7 +347,7 @@ onUnmounted(() => {
           type="submit"
           :disabled="enviantAssistencia"
         >
-          {{ enviantAssistencia ? t("modal.desant") : t("modal.desaPersones") }}
+          <Icona nom="desa" /> {{ enviantAssistencia ? t("modal.desant") : t("modal.desaPersones") }}
         </button>
         <button
           v-if="potAnular"
@@ -354,7 +355,7 @@ onUnmounted(() => {
           type="button"
           @click="emit('demanarAnulacio')"
         >
-          {{ t("modal.anula") }}
+          <Icona nom="cancela" /> {{ t("modal.anula") }}
         </button>
       </div>
     </form>
@@ -373,7 +374,7 @@ onUnmounted(() => {
           :disabled="enviantAnulacio"
           @click="emit('tornarDetall')"
         >
-          {{ t("comu.enrere") }}
+          <Icona nom="enrere" /> {{ t("comu.enrere") }}
         </button>
         <button
           class="btn btn-error min-h-11"
@@ -381,7 +382,7 @@ onUnmounted(() => {
           :disabled="enviantAnulacio"
           @click="emit('confirmarAnulacio')"
         >
-          {{ enviantAnulacio ? t("modal.anulant") : reprogramacioAmbAvis ? t("modal.anulaIAvisa") : t("modal.anula") }}
+          <Icona nom="cancela" /> {{ enviantAnulacio ? t("modal.anulant") : reprogramacioAmbAvis ? t("modal.anulaIAvisa") : t("modal.anula") }}
         </button>
       </div>
     </div>

@@ -29,6 +29,9 @@ if (!NAVEGADOR) {
 
 const API = `${APP}/api`;
 const PORT = 9342;
+const sufix = `${Date.now().toString(36)}-${process.pid}`;
+const correuResponsable = `e2e.autoritzacio.resp.${sufix}@example.com`;
+const correuCoordinador = `e2e.autoritzacio.coord.${sufix}@example.com`;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const passos = [];
 let ws;
@@ -176,24 +179,24 @@ try {
       entity_name: "Entitat Autorització",
       typology: "associació de veïns",
       responsible_name: "Rita",
-      email: "e2e.autoritzacio.resp@example.com",
+      email: correuResponsable,
       password: "secret123",
     },
   });
   check(responsable.status === 201 && !("token" in responsable.json), "API: alta del responsable sense sessió");
   const bloquejat = await api("/sessio", {
     method: "POST",
-    body: { email: "e2e.autoritzacio.resp@example.com", password: "secret123" },
+    body: { email: correuResponsable, password: "secret123" },
   });
   check(bloquejat.status === 403, "API: abans de verificar no entra");
-  const verificacio = await correuDeVerificacio(MAILPIT, "e2e.autoritzacio.resp@example.com");
+  const verificacio = await correuDeVerificacio(MAILPIT, correuResponsable);
   check(Boolean(verificacio?.token), "API: arriba el correu de verificació");
   const confirmat = await api("/registre/verificacio/confirmacio", {
     method: "POST",
     body: { token: verificacio.token },
   });
   check(confirmat.status === 200, "API: el correu queda verificat");
-  const sessio = await iniciaSessio(APP, "e2e.autoritzacio.resp@example.com", "secret123");
+  const sessio = await iniciaSessio(APP, correuResponsable, "secret123");
   check(sessio.status === 200 && sessio.json.role === "responsible", "API: entra després de verificar");
   responsable.json = sessio.json;
   const espai = await api("/espais", {
@@ -205,7 +208,7 @@ try {
   const invitacio = await api("/invitacions", {
     method: "POST",
     token: responsable.json.token,
-    body: { email: "e2e.autoritzacio.coord@example.com" },
+    body: { email: correuCoordinador },
   });
   check(invitacio.status === 201, "API: el responsable convida");
   const tokenInvitacio = String(invitacio.json.accept_url).split("/").pop();
@@ -284,9 +287,13 @@ try {
   console.error(err instanceof Error ? err.message : err);
 } finally {
   console.log(passos.join("\n"));
+  // Edge a Windows manté fitxers del perfil oberts si només es mata el procés pare.
+  if (ws?.readyState === WebSocket.OPEN) {
+    await Promise.race([send("Browser.close").catch(() => {}), sleep(3000)]);
+  }
   ws?.close();
   proc.kill();
   await sleep(400);
-  rmSync(perfil, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 });
+  rmSync(perfil, { recursive: true, force: true, maxRetries: 20, retryDelay: 200 });
 }
 process.exit(codi);

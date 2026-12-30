@@ -77,7 +77,7 @@ describe("App", () => {
   it("amb sessió el capçal té el logo, el tutorial i el mode", () => {
     const wrapper = muntar(sessioResp);
     const capcal = wrapper.get("header");
-    expect(capcal.text()).toContain("Espais");
+    expect(capcal.get("a[aria-label='Espais, ves a l’inici']").findAll("img")).toHaveLength(2);
     expect(wrapper.get("[aria-label='Mode de pantalla']").element.parentElement?.className).not.toContain(
       "max-lg:hidden",
     );
@@ -137,16 +137,16 @@ describe("App", () => {
   it("el logo del capçal i el del peu porten a la pàgina principal, sense sessió i amb sessió", () => {
     const sense = muntar();
     expect(sense.findAll("header a[href='/']")).toHaveLength(1);
-    expect(sense.get("header a[href='/'] img").attributes("src")).toBe("/icon.svg");
-    expect(sense.get("header a[href='/']").text()).toBe("Espais");
+    expect(sense.get("header a[href='/'] img").attributes("src")).toBe("/marca/espais-logotip.svg");
+    expect(sense.get("header a[href='/']").attributes("aria-label")).toBe("Espais, ves a l’inici");
     expect(sense.findAll("footer a[href='/']")).toHaveLength(1);
-    expect(sense.get("footer a[href='/'] img").attributes("src")).toBe("/icon.svg");
+    expect(sense.get("footer a[href='/'] img").attributes("src")).toBe("/marca/espais-logotip.svg");
 
     const amb = muntar(sessioResp);
     expect(amb.findAll("header a[href='/espais']")).toHaveLength(1);
-    expect(amb.get("header a[href='/espais'] img").attributes("src")).toBe("/icon.svg");
+    expect(amb.get("header a[href='/espais'] img").attributes("src")).toBe("/marca/espais-logotip.svg");
     expect(amb.findAll("footer a[href='/espais']")).toHaveLength(1);
-    expect(amb.get("footer a[href='/espais'] img").attributes("src")).toBe("/icon.svg");
+    expect(amb.get("footer a[href='/espais'] img").attributes("src")).toBe("/marca/espais-logotip.svg");
   });
 
   it("el logo té nom accessible en els tres idiomes, al capçal i al peu", () => {

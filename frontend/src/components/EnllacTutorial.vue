@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Icona from "./Icona.vue";
 import { t } from "../i18n";
 
 /**
@@ -15,6 +16,6 @@ import { t } from "../i18n";
     rel="noopener noreferrer"
     :aria-label="t('comu.tutorialNova')"
   >
-    <slot>{{ t("comu.tutorial") }}</slot>
+    <slot><Icona nom="ajuda" /> {{ t("comu.tutorial") }}</slot>
   </a>
 </template>

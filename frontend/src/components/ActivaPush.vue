@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Icona from "./Icona.vue";
 import { computed, onMounted } from "vue";
 
 import { usePush } from "../composables/usePush";
@@ -27,7 +28,7 @@ const visible = computed(() => estat.value !== "carregant" && estat.value !== "d
         <p>{{ t("push.actiu") }}</p>
         <div class="card-actions">
           <button class="btn btn-outline min-h-11" type="button" :disabled="ocupat" @click="desactivar">
-            {{ ocupat ? t("push.desactivant") : t("push.desactiva") }}
+            <Icona nom="campana" /> {{ ocupat ? t("push.desactivant") : t("push.desactiva") }}
           </button>
         </div>
       </template>
@@ -36,7 +37,7 @@ const visible = computed(() => estat.value !== "carregant" && estat.value !== "d
         <p>{{ t("push.inactiu") }}</p>
         <div class="card-actions">
           <button class="btn btn-primary min-h-11" type="button" :disabled="ocupat" @click="activar">
-            {{ ocupat ? t("push.activant") : t("push.activa") }}
+            <Icona nom="campana" /> {{ ocupat ? t("push.activant") : t("push.activa") }}
           </button>
         </div>
       </template>

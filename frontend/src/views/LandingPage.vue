@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Icona from "../components/Icona.vue";
 import { computed } from "vue";
 
 import AvisCookies from "../components/AvisCookies.vue";
@@ -88,7 +89,7 @@ const passes = computed(() => [
           type="button"
           @click="togglePausa"
         >
-          {{ pausat ? t("landing.reprenFons") : t("landing.aturaFons") }}
+          <Icona :nom="pausat ? 'repren' : 'pausa'" /> {{ pausat ? t("landing.reprenFons") : t("landing.aturaFons") }}
         </button>
       </div>
     </section>
@@ -160,7 +161,7 @@ const passes = computed(() => [
             target="_blank"
             rel="noopener noreferrer"
           >
-            {{ t("landing.tutorial") }}
+            <Icona nom="ajuda" /> {{ t("landing.tutorial") }}
           </a>
         </p>
       </div>

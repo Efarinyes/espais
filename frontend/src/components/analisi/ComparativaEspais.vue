@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Icona from "../Icona.vue";
 import { computed } from "vue";
 
 import {
@@ -46,10 +47,10 @@ function resumMobil(espai: EspaiUsDto): string {
     <div class="flex flex-wrap items-baseline justify-between gap-x-4">
       <h2 id="per-espai" class="text-lg font-semibold">{{ t("analisi.comparativa.titol") }}</h2>
       <a v-if="destacat" class="link min-h-11 content-center text-sm" href="#per-espai" data-treu-ressaltat>
-        {{ t("analisi.comparativa.treuRessaltat") }}
+        <Icona nom="tanca" /> {{ t("analisi.comparativa.treuRessaltat") }}
       </a>
     </div>
-    <table class="mt-2 w-full text-start" data-comparativa>
+    <table class="taula-dades mt-2 w-full text-start" data-comparativa>
       <caption class="sr-only">
         {{ t("analisi.comparativa.caption") }}
       </caption>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Icona from "../components/Icona.vue";
 import { computed, nextTick, onMounted, onUnmounted, ref, shallowRef, watch } from "vue";
 import { RouterLink, useRoute, useRouter } from "vue-router";
 import { ScheduleXCalendar } from "@schedule-x/vue";
@@ -639,23 +640,23 @@ async function reintentar() {
         type="button"
         @click="obrirNovaReserva"
       >
-        {{ t("calendari.novaReserva") }}
+        <Icona nom="mes" /> {{ t("calendari.novaReserva") }}
       </button>
     </div>
-    <p v-if="esResponsable && espaiSeleccionat" class="mt-2 text-base-content/80">
+    <p v-if="esResponsable && espaiSeleccionat" class="calendari-ajuda mt-2 text-base-content/80">
       {{ t("calendari.ajuda.responsableEspai") }}
     </p>
-    <p v-else-if="esResponsable" class="mt-2 text-base-content/80">
+    <p v-else-if="esResponsable" class="calendari-ajuda mt-2 text-base-content/80">
       {{ t("calendari.ajuda.responsable") }}
     </p>
-    <p v-else-if="potReservar && espaiSeleccionat" class="mt-2 text-base-content/80">
+    <p v-else-if="potReservar && espaiSeleccionat" class="calendari-ajuda mt-2 text-base-content/80">
       {{ t("calendari.ajuda.reservar", { espai: espaiSeleccionat.name }) }}
     </p>
-    <p v-else-if="espaisActius.length > 0" class="mt-2 text-base-content/80">
+    <p v-else-if="espaisActius.length > 0" class="calendari-ajuda mt-2 text-base-content/80">
       {{ t("calendari.ajuda.meves") }}
     </p>
 
-    <div v-if="espaisActius.length > 0" class="mt-4 flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end">
+    <div v-if="espaisActius.length > 0" class="calendari-filtres mt-4 flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end">
       <label class="block min-w-0 flex-1 font-medium sm:max-w-sm" for="espai-calendari">
         {{ t("calendari.espai") }}
         <select
@@ -681,7 +682,7 @@ async function reintentar() {
         </select>
       </label>
       <p v-if="errorCoordinadors" class="text-error" role="alert">{{ errorCoordinadors }}</p>
-      <div class="flex gap-2" role="group" :aria-label="t('calendari.vista')">
+      <div class="selector-vista flex gap-2" role="group" :aria-label="t('calendari.vista')">
         <button
           class="btn min-h-11"
           :class="vista === 'graella' ? 'btn-primary' : 'btn-outline'"
@@ -689,7 +690,7 @@ async function reintentar() {
           :aria-pressed="vista === 'graella'"
           @click="canviarVista('graella')"
         >
-          {{ t("calendari.graella") }}
+          <Icona nom="graella" /> {{ t("calendari.graella") }}
         </button>
         <button
           class="btn min-h-11"
@@ -698,7 +699,7 @@ async function reintentar() {
           :aria-pressed="vista === 'llista'"
           @click="canviarVista('llista')"
         >
-          {{ t("calendari.llista") }}
+          <Icona nom="llista" /> {{ t("calendari.llista") }}
         </button>
       </div>
     </div>
@@ -709,7 +710,7 @@ async function reintentar() {
         {{ avisRefresc }}
         <template v-if="estatLectura === 'antic'"> {{ t("calendari.dadesAntigues") }}</template>
       </span>
-      <button class="btn min-h-11" type="button" @click="reintentar">{{ t("calendari.reintenta") }}</button>
+      <button class="btn min-h-11" type="button" @click="reintentar"><Icona nom="actualitza" /> {{ t("calendari.reintenta") }}</button>
     </div>
 
     <div v-if="error" class="alert alert-error mt-6" role="alert">
@@ -730,7 +731,7 @@ async function reintentar() {
         <template v-if="esResponsable">
           <h2 id="buit-cal-titol" class="card-title">{{ t("espais.buit.titolResponsable") }}</h2>
           <p>{{ t("espais.buit.textResponsable") }}</p>
-          <RouterLink class="btn btn-primary min-h-11" to="/espais/nou">{{ t("espais.buit.definirPrimer") }}</RouterLink>
+          <RouterLink class="btn btn-primary min-h-11" to="/espais/nou"><Icona nom="mes" /> {{ t("espais.buit.definirPrimer") }}</RouterLink>
         </template>
         <template v-else>
           <h2 id="buit-cal-titol" class="card-title">{{ t("espais.buit.titolCoordinador") }}</h2>

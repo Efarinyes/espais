@@ -53,11 +53,24 @@ El projecte `espais-e2e` té volums propis i no toca els de la pila habitual. Ne
 
 `tools/e2e-autoritzacio.mjs` comprova, contra una pila local pròpia, que una URL privada sense sessió va a iniciar sessió, que cada rol entra a les seves rutes i a les compartides, que el rol desat al navegador no guanya al del servidor, i que un token tancat rep 401. El coordinador rep 403 a l’anàlisi i el responsable a la safata d’avisos. El port és `127.0.0.1:8090` per no ocupar el 80 de la pila habitual. Els volums són els del projecte `espais-e2e-autoritzacio`.
 
+La prova del calendari (`tools/e2e-calendari-visual.mjs`) obre explícitament la setmana de les seves dades de prova (`?data=2026-11-16`); no depèn de la data de la màquina. Les eines tanquen el navegador per CDP abans d’esborrar el perfil temporal, també a Windows.
+
 ```bash
 docker compose -p espais-e2e-autoritzacio -f compose.yaml -f tools/compose.e2e-autoritzacio.yaml up -d --build --wait
 ESPAIS_E2E_APP=http://127.0.0.1:8090 node tools/e2e-autoritzacio.mjs
 docker compose -p espais-e2e-autoritzacio -f compose.yaml -f tools/compose.e2e-autoritzacio.yaml down -v
 ```
+
+## Verificació de la proposta visual
+
+`tools/verificar-proposta-visual.mjs` verifica la presentació de l’ADR [0029](adr/0029-proposta-visual-identitat.md) contra una pila **local** aïllada amb Mailpit. Crea dades d’exemple pròpies; no s’executa contra producció. Utilitza el navegador headless per comprovar les paletes, els idiomes, les amplades de pantalla i els controls, i desa les captures fora de Git a `artifacts/visual-proposta/`.
+
+```bash
+docker compose -p espais-visual-proposta -f compose.yaml -f tools/compose.e2e-autoritzacio.yaml up -d --build --wait
+node tools/verificar-proposta-visual.mjs
+```
+
+Les variables `ESPAIS_E2E_APP`, `ESPAIS_E2E_MAILPIT` i `ESPAIS_E2E_NAVEGADOR` permeten indicar els ports locals i l’executable de Chrome, Brave o Edge. Aquestes comprovacions no substitueixen una prova en un telèfon físic.
 
 ## E2E d’avisos i push
 

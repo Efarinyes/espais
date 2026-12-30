@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Icona from "./Icona.vue";
 import { computed, nextTick, onMounted, onUnmounted, ref } from "vue";
 
 import { PALETES, paletaDe } from "../aparenca";
@@ -129,7 +130,7 @@ async function triar(id: string) {
       @click="obert ? tancar() : obrir()"
       @keydown="onBotoKey"
     >
-      <span>{{ actual.etiqueta }}</span>
+      <Icona nom="colors" /> <span>{{ actual.etiqueta }}</span>
       <span class="flex gap-1" aria-hidden="true">
         <span
           v-for="toc in actual.tocs"

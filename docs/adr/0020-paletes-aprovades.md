@@ -1,6 +1,6 @@
 # ADR 0020 — Paletes aprovades
 
-- **Estat:** acceptat
+- **Estat:** acceptat; la correspondència de superfícies i títols s’esmena a l’ADR [0029](0029-proposta-visual-identitat.md). Els hex i els identificadors continuen vigents.
 - **Data:** 2026-11-12
 - **Esmena:** la taula de hex de [0010](0010-aparença-paleta-mode.md). No esmena la separació de [0011](0011-paleta-entitat-mode-personal.md).
 

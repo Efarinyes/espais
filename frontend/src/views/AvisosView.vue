@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Icona from "../components/Icona.vue";
 import { nextTick, onMounted } from "vue";
 import { RouterLink, useRoute } from "vue-router";
 
@@ -69,6 +70,7 @@ onMounted(async () => {
             @click="obrir(avis.id)"
           >
             <div class="flex flex-wrap items-center gap-2">
+              <Icona nom="campana" />
               <span class="badge" :class="avis.type === AVIS_MODIFICADA ? 'badge-warning' : 'badge-error'">
                 {{ etiquetaAvis(avis) }}
               </span>
@@ -107,7 +109,7 @@ onMounted(async () => {
               :aria-label="t('avisos.veureReservaAria', { titol: titolReservaAvis(avis) })"
               @click="obrir(avis.id)"
             >
-              {{ t("avisos.veureReserva") }}
+              <Icona nom="calendari" /> {{ t("avisos.veureReserva") }}
             </RouterLink>
             <button
               v-if="avis.read_at"
@@ -117,7 +119,7 @@ onMounted(async () => {
               :aria-label="t('avisos.arxivaAria', { titol: titolReservaAvis(avis) })"
               @click="arxivar(avis.id)"
             >
-              {{ t("avisos.arxiva") }}
+              <Icona nom="marca" /> {{ t("avisos.arxiva") }}
             </button>
           </div>
         </article>
