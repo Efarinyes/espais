@@ -9,6 +9,8 @@ Actualitza aquest arxiu al final de cada sessió. És el punt d’arrencada del 
 
 ## Darrera feina
 
+2026-12-30: neteja local. S’ha aturat i esborrat la pila Docker `espais-tutorial-captures` (web, backend, Mailpit, volums i xarxa) i el contenidor residual `espais-tutorial-mailpit`. No queda cap contenidor Espais en marxa. S’han esborrat les còpies de Finder `frontend/public/tutorial/guia 2.js`, `zones 2.js` i el directori buit `media 2`; no eren al repositori. Els fitxers vàlids `guia.js`, `zones.js` i `media/` no s’han tocat. També s’han esborrat els scripts temporals no versionats `test-base64.js`, `test-pydantic-bytes.py` i `test-vapid.py`, que no formaven part de l’app ni de la suite. Aquesta nota de sessió es desa a `feat/proposta-visual-2026-12`.
+
 2026-12-30: correcció del registre de subscripcions Web Push, a `feat/proposta-visual-2026-12`. `clauPublicaABytes` fallava de forma silent si la clau VAPID tenia espais en blanc o salts de línia ocults en decodificar la cadena Base64, i si l’error succeïa la crida de `push.subscribe` nativa també podia fallar (segons l’explorador, per exemple amb un `AbortError` si els Google Services de Brave estan inactius, però a causa d'un mal padding). Ara `clauPublicaABytes` fa `.trim()` i un càlcul estricte del padding via mòdul, extraient l'error. A més, s’han capturat les excepcions directes del `subscribe` per no emmascarar-les sota un 404 o null quan s'intenta cancel·lar una subscripció prèvia no existent. Els errors surten amb `console.error` sense trencar l’estat (només mostrant `push.errorActivar`), complint amb l'auditoria feta. Sense canvis de configuració ni dependències; push a `origin`.
 
 2026-12-30: tutorial actualitzat a `feat/proposta-visual-2026-12` perquè les captures, els vídeos, les zones i el logotip coincideixin amb la proposta visual actual. Només s’ha tocat `frontend/public/tutorial/`: el capçal usa `/marca/espais-logotip.svg`; les 25 pantalles en ca/es/en i els sis vídeos s’han regenerat amb la UI nova; `zones.js` s’ha mesurat sobre les captures de 1600×1100; el text d’Estadístiques diu 95 h, 11,4 %, 34 de 67 i 51 %, i Aula Nord 48 h de 279 (17,2 %). El recorregut, els tres idiomes i l’accessibilitat no canvien. Verificat a `http://127.0.0.1:8765/tutorial/` (logo, captures, zones, vídeo de reserva, ca/es/en i 390 px). El 8090 local encara serveix el tutorial empaquetat antic. Sense canvis de negoci, permisos ni dependències. Sense ADR nou. No s’ha desplegat el VPS: el desplegament el fa qui opera el servidor des de Git i de la branca que indiqui. `auditoria_i18n_i_docs_espais.md`, `guia 2.js` i `zones 2.js` continuen fora del repositori.
@@ -201,7 +203,7 @@ Desplegat al VPS (`6b455b9`) i provat amb Capgrossos, «Sala pilars». La vista 
 
 ## Següent tasca
 
-Provar la proposta visual i el tutorial actualitzat a la PWA instal·lada en dispositius físics (escriptori i Android), incloent l'accés al tutorial sense perdre la pantalla actual. La verificació de navegador local del tutorial i de l’app en tres idiomes ja ha passat; no equival a una prova en telèfon real. El desplegament el fa qui opera el servidor des de Git i de la branca que indiqui. No esborrar cap branca fins que es decideixi l’inventari.
+Provar la proposta visual i el tutorial actualitzat a la PWA instal·lada en dispositius físics (escriptori i Android), incloent l'accés al tutorial sense perdre la pantalla actual. La verificació de navegador local del tutorial i de l’app en tres idiomes ja ha passat; no equival a una prova en telèfon real. El Web Push a Brave d’escriptori ha arribat amb la sessió del coordinador oberta després d’activar els serveis de Google per a la missatgeria push; amb «Surt» el dispositiu deixa de rebre avisos, que és el comportament de l’ADR 0026. Encara cal la prova en Android i en iOS amb l’app instal·lada. El desplegament el fa qui opera el servidor des de Git i de la branca que indiqui. No esborrar cap branca fins que es decideixi l’inventari.
 
 Botigues: no començar el paquet. Si es tria només Google Play, el pas següent és la política de privacitat amb les dades reals de qui opera el servei i, després, un ADR que esmeni el rebuig de l'ADR 0006 per a l'embolcall Android. L'App Store queda fora fins a un client iOS amb APNs i baixa de compte. La prova manual del push a `gestespais.cat` (coordinador, «Activa les notificacions») segueix sent de qui té el telèfon. El login de producció ja conserva `origens_socket()` al codi desplegat.
 
@@ -241,7 +243,7 @@ No es reobre: el formulari d’aforament mínim, ni el backlog de producte (llis
 
 ## Blockers
 
-Cap bloqueig del tutorial ni de la proposta visual. Falta la prova manual de la PWA instal·lada en dispositius físics. La pila local aïllada `espais-visual-proposta` ocupa `127.0.0.1:8090` i `127.0.0.1:18025`; no és la pila `espais_*` i no toca la base de desenvolupament. El tutorial regenerat es verifica a `127.0.0.1:8765`; el 8090 local encara serveix l’HTML empaquetat anterior.
+Cap bloqueig del tutorial ni de la proposta visual. Falta la prova manual de la PWA instal·lada en dispositius físics. La pila local de captures del tutorial ja no està en marxa. Encara hi ha processos locals de desenvolupament a `127.0.0.1:5173` (Vite), `127.0.0.1:8000` (uvicorn) i el servidor estàtic del tutorial a `8765`.
 
 ## ADRs oberts / recents
 
